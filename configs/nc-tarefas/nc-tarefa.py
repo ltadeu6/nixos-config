@@ -8,15 +8,19 @@
   nc-tarefa estado                      pendências e tarefas
   nc-tarefa visto CAMINHO...            marca arquivos do NC escritos pelo agente
                                         como vistos (não viram tarefa nova)
-  nc-tarefa entregar ARQ PASTA [NOME]   sobe ARQ para files/PASTA no NC (versão
-                                        anterior vai para data/ltadeu6/arquivo-versoes)
-  nc-tarefa arquivar CAMINHO            tira um arquivo de files/ para
-                                        data/ltadeu6/arquivo-tarefas/<data>/
+  nc-tarefa entregar ARQ PASTA [NOME]   sobe ARQ para files/PASTA no NC (a versão
+                                        anterior vem para ARQUIVO_LOCAL/arquivo-versoes)
+  nc-tarefa arquivar CAMINHO            tira um arquivo de files/ e guarda em
+                                        ARQUIVO_LOCAL/arquivo-tarefas/<data>/
   nc-tarefa perguntar ID ARQ.txt        põe a pergunta em Claude/Perguntas no NC e
                                         espera a resposta (bloqueia; imprime a resposta)
   nc-tarefa concluir ID [resumo]        marca a tarefa como concluída e avisa
 
 CAMINHO é relativo a files/ do usuário no NC (ex.: "OEE Dissolução/x.xlsm").
+ARQUIVO_LOCAL: $NC_TAREFA_ARQUIVO ou ~/Projetos/Documentos/Nextcloud - arquivo do servidor.
+Versões antigas não ficam no servidor: só nesta máquina.
+O envio grava num temporário fora de files/ e só troca o arquivo se chegou inteiro
+(disco cheio no servidor não corta o arquivo do usuário).
 
 Detecção: compara (inode, tamanho, mtime) de cada arquivo com o último estado visto.
 Não confia só no mtime: o Nextcloud preserva o mtime do cliente, então um arquivo com
@@ -44,6 +48,8 @@ TASKS = os.environ.get("NC_TAREFA_DIR", HOME + "/Tarefas/NC")
 INSTRUCOES = os.environ.get("NC_TAREFA_INSTRUCOES", os.path.join(os.path.dirname(os.path.abspath(__file__)), "instrucoes-agente.md"))
 POLL = int(os.environ.get("NC_TAREFA_POLL", "60"))
 PERGUNTAS = "Claude/Perguntas"
+ARQUIVO_LOCAL = os.environ.get("NC_TAREFA_ARQUIVO", HOME + "/Projetos/Documentos/Nextcloud - arquivo do servidor")
+TMP_REMOTO = NC_DATA + "/.nc-tarefa-tmp"
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 
 
@@ -369,6 +375,26 @@ def cmd_visto(a):
         print("visto:", c)
 
 
+def remoto_tamanho(caminho):
+    r = ssh(f"stat -c %s {shlex.quote(caminho)} 2>/dev/null", capture_output=True, text=True)
+    return int(r.stdout) if r.returncode == 0 and r.stdout.strip().isdigit() else None
+
+
+def puxar_para_local(remoto, local):
+    """Copia um arquivo do servidor para esta máquina e confere o tamanho. Não apaga nada."""
+    tam = remoto_tamanho(remoto)
+    if tam is None:
+        return False
+    os.makedirs(os.path.dirname(local), exist_ok=True)
+    with open(local + ".part", "wb") as f:
+        subprocess.run(["ssh", *SSH_OPTS, HOST, "cat " + shlex.quote(remoto)], stdout=f, check=True)
+    if os.path.getsize(local + ".part") != tam:
+        os.remove(local + ".part")
+        die(f"cópia local incompleta de {remoto}; nada foi alterado no servidor")
+    os.replace(local + ".part", local)
+    return True
+
+
 def cmd_entregar(a):
     if len(a) < 2:
         die("uso: nc-tarefa entregar ARQ PASTA_NC [NOME]")
@@ -378,12 +404,21 @@ def cmd_entregar(a):
         die("arquivo não encontrado: " + arq)
     rel = (pasta + "/" + nome).strip("/")
     dest = NC_FILES + "/" + rel
-    arqv = f"{NC_DATA}/arquivo-versoes/{datetime.date.today().isoformat()}/{pasta}".rstrip("/")
-    hora = datetime.datetime.now().strftime("%H%M")
-    ssh(f"mkdir -p {shlex.quote(os.path.dirname(dest))} && if [ -e {shlex.quote(dest)} ]; then mkdir -p {shlex.quote(arqv)} && "
-        f"mv {shlex.quote(dest)} {shlex.quote(arqv + '/' + hora + ' ' + nome)} && echo 'versão anterior -> {arqv}'; fi", check=True)
+    hoje, hora = datetime.date.today().isoformat(), datetime.datetime.now().strftime("%H%M")
+    # 1) versão anterior vem para esta máquina (o servidor não guarda versões)
+    local = os.path.join(ARQUIVO_LOCAL, "arquivo-versoes", hoje, pasta, f"{hora} {nome}")
+    if puxar_para_local(dest, local):
+        print("versão anterior ->", local)
+    # 2) sobe para um temporário fora de files/ e confere o tamanho
+    tmp = f"{TMP_REMOTO}/{os.getpid()}-{nome}"
+    ssh(f"mkdir -p {shlex.quote(TMP_REMOTO)} {shlex.quote(os.path.dirname(dest))}", check=True)
     with open(arq, "rb") as f:
-        subprocess.run(["ssh", *SSH_OPTS, HOST, "cat > " + shlex.quote(dest)], stdin=f, check=True)
+        r = subprocess.run(["ssh", *SSH_OPTS, HOST, "cat > " + shlex.quote(tmp)], stdin=f)
+    if r.returncode != 0 or remoto_tamanho(tmp) != os.path.getsize(arq):
+        ssh(f"rm -f {shlex.quote(tmp)}; rmdir {shlex.quote(TMP_REMOTO)} 2>/dev/null; true")
+        die("envio incompleto (disco cheio no servidor?); o arquivo do Nextcloud não foi alterado")
+    # 3) troca de uma vez (mesmo disco: mv é atômico)
+    ssh(f"mv -f {shlex.quote(tmp)} {shlex.quote(dest)} && rmdir {shlex.quote(TMP_REMOTO)} 2>/dev/null; true", check=True)
     scan(os.path.dirname(rel), rel)
     marcar_vistos([rel])
     print("entregue:", rel)
@@ -394,7 +429,6 @@ def scan(rel_dir, rel_arq=None):
     alvo = ("ltadeu6/files/" + rel_dir).rstrip("/")
     topo = (rel_arq or rel_dir).strip("/").split("/")[0]
     ssh(f"chown -R nextcloud:nextcloud {shlex.quote(NC_FILES + '/' + topo)} 2>/dev/null; "
-        f"chown -R nextcloud:nextcloud {shlex.quote(NC_DATA)}/arquivo-* 2>/dev/null; "
         f"nextcloud-occ files:scan --path={shlex.quote(alvo)} >/dev/null 2>&1", check=False)
 
 
@@ -402,12 +436,15 @@ def cmd_arquivar(a):
     if not a:
         die("uso: nc-tarefa arquivar CAMINHO")
     rel = a[0].strip("/")
-    dest = f"{NC_DATA}/arquivo-tarefas/{datetime.date.today().isoformat()}"
-    ssh(f"mkdir -p {shlex.quote(dest)} && mv {shlex.quote(NC_FILES + '/' + rel)} {shlex.quote(dest + '/')}", check=True)
+    remoto = NC_FILES + "/" + rel
+    local = os.path.join(ARQUIVO_LOCAL, "arquivo-tarefas", datetime.date.today().isoformat(), os.path.basename(rel))
+    if not puxar_para_local(remoto, local):
+        die("não encontrado no NC: " + rel)
+    ssh(f"rm -f {shlex.quote(remoto)}", check=True)
     scan(os.path.dirname(rel))
     with Estado() as e:
         e.d["vistos"].pop(rel, None)
-    print(f"arquivado em {dest}/{os.path.basename(rel)}")
+    print("arquivado em", local)
 
 
 def cmd_perguntar(a):

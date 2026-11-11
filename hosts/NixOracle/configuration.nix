@@ -267,8 +267,19 @@ in {
       };
       service.DISABLE_REGISTRATION = true;
       log.LEVEL = "Warn";
+      # o cache de repo-archive crescia sem limite (29 GB em 07/2026, 26 GB em 11/2026) e enchia o disco
+      "cron.archive_cleanup" = {
+        ENABLED = true;
+        RUN_AT_START = true;
+        SCHEDULE = "@midnight";
+        OLDER_THAN = "24h";
+      };
     };
   };
+
+  services.journald.extraConfig = ''
+    SystemMaxUse=500M
+  '';
 
   systemd.services.jupyter-lab = {
     description = "Single-user JupyterLab";

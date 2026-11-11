@@ -58,16 +58,18 @@ data do arquivo para decidir se ele é novo ou qual versão vale: o que chegou n
 - Servidor: `ssh root@tadix.dev`. O shell do root é fish: use `bash -c '...'`.
 - Arquivos do usuário: `/var/lib/nextcloud/data/ltadeu6/files/`. Por pedido dele, ali ficam só as 4
   pastas de trabalho (Painel de Equipamentos, OEE Dissolução, Capacidade dos Dissolutores, Capacidade do
-  Massas). Não crie pastas `versoes/` nem deixe lixo lá.
+  Massas). Não crie pastas `versoes/` nem deixe lixo lá. Versões antigas não ficam no servidor: as
+  ferramentas abaixo trazem a versão anterior para `~/Projetos/Documentos/Nextcloud - arquivo do servidor/`.
 - **Toda escrita sua no Nextcloud precisa ser marcada**, senão o serviço acha que é um envio novo do
   usuário e abre outro agente:
   - `cq publicar ARQ "PASTA"`: o jeito normal de atualizar uma planilha das 4 pastas;
-  - `nc-tarefa entregar ARQ "PASTA" [NOME]`: qualquer outro arquivo. Arquiva a versão anterior, faz o
+  - `nc-tarefa entregar ARQ "PASTA" [NOME]`: qualquer outro arquivo. Traz a versão anterior para esta máquina, sobe sem
+    risco de cortar o arquivo (temporário + troca), faz o
     `files:scan` e marca como visto;
   - se escrever por outro meio (ssh/scp), rode depois `nc-tarefa visto "PASTA/ARQ"` (caminhos relativos a
     `files/`).
 - Ao concluir, tire o arquivo do pedido (ex.: `TODO.zip`) da área do usuário com
-  `nc-tarefa arquivar "TODO.zip"`. Ele vai para `data/ltadeu6/arquivo-tarefas/<data>/`, recuperável.
+  `nc-tarefa arquivar "TODO.zip"`. Ele vem para `~/Projetos/Documentos/Nextcloud - arquivo do servidor/arquivo-tarefas/<data>/` e sai do servidor.
   Faça isso só depois de entregar.
 
 ## Ao terminar
