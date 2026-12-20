@@ -780,6 +780,19 @@ Fontes: `home/nc-tarefas.nix`, `configs/nc-tarefas/nc-tarefa.py`,
   leitura): `tarefa`/`duvida` abre `claude --dangerously-skip-permissions
   --remote-control` num kitty no workspace 9 (`hyprctl -i 0 dispatch exec`);
   `nao` so notifica. Sem Hyprland a tarefa fica `lancar` e e reaberta depois.
+- Encaminhamento (2026-12-02): a triagem tambem escolhe o destino. Se a tarefa
+  continua a entrega de um agente anterior, ou o texto pede esse agente, ela vai
+  para a mesma conversa: aberta, por mensagem (`claude -p` so com `SendMessage`);
+  fechada, com `claude --resume`. Senao abre agente novo. `tarefa.json` guarda
+  `sessao` (id da conversa) e `agente` (id da tarefa que abriu o agente, quando foi
+  repassada). Sessoes abertas vem de `~/.claude/sessions/*.json` (formato interno do
+  Claude Code, pode mudar). `nc-tarefa agentes` mostra o quadro.
+- Repasse (2026-12-02): o agente que recebeu por engano roda `nc-tarefa repassar ID
+  DESTINO "motivo"` antes de alterar algo. So quem esta com a tarefa pode (ou
+  `--forcar`, a pedido do usuario), no maximo 2 vezes e nunca de volta. Os repasses
+  ficam em `tarefa.json` e entram no prompt da triagem como erros anteriores.
+- A VM Windows tem reserva entre sessoes: `~/.claude/skills/windows-vm/bin/uso_vm.py`
+  (fora deste repo), usada por `winvm` e `cq`. Ver a skill `windows-vm`.
 - O agente nao pergunta no chat: em ultimo caso usa `nc-tarefa perguntar`, que
   grava em `Claude/Perguntas/` no NC e espera a resposta (arquivo editado ou
   `<id> - resposta.txt`). `Claude/` e ignorado pelo vigia.

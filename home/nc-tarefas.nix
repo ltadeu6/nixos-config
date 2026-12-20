@@ -10,6 +10,8 @@ let
     runtimeInputs = [ pkgs.python3 pkgs.openssh pkgs.libnotify ];
     text = ''
       export NC_TAREFA_INSTRUCOES=${../configs/nc-tarefas/instrucoes-agente.md}
+      # caminho deste comando, para os agentes (nc-tarefa.py, comando_nc)
+      export NC_TAREFA_BIN="$0"
       exec python3 ${../configs/nc-tarefas/nc-tarefa.py} "$@"
     '';
   };

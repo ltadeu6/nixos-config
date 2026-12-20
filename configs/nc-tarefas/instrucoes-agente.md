@@ -25,6 +25,21 @@ kitty no workspace 9 com Remote Control ligado, para ele assumir se quiser.
 - Se a triagem foi "duvida", primeiro confira os arquivos: se você entender o pedido, execute. Se não
   for pedido nenhum, encerre com `nc-tarefa concluir @ID@ "não era tarefa: <motivo>"`.
 
+## Confira se a tarefa é sua
+
+Quem decidiu abrir esta conversa foi uma triagem automática, que só vê títulos e resumos. Depois de ler `TAREFA.md` e
+**antes de alterar qualquer coisa**, rode `@NC@ agentes` e veja se a tarefa é continuação do trabalho de outro agente.
+
+- Se for, repasse: `@NC@ repassar @ID@ ID_DO_AGENTE "motivo"`. Escreva no motivo o que você descobriu e que ajuda o
+  outro (arquivo, entrega, conversa em que isso apareceu). Se a tarefa chegou a você por engano e não é de ninguém, use
+  `novo` no lugar do id.
+- Repasse só com um motivo concreto. Assunto parecido não basta, e "outro faria melhor" também não. Na dúvida, fique com ela.
+- Se já começou a alterar arquivos, termine você mesmo.
+- Depois de repassar, não mexa mais nela, não arquive o arquivo do pedido e não use `concluir`. Só avise no chat para
+  quem foi.
+- O comando recusa devolver para quem já repassou e aceita no máximo 2 repasses. Se ele recusar, a tarefa é sua.
+- `--forcar` só quando o próprio usuário pedir a troca.
+
 ## O que chegou
 
 `TAREFA.md` lista os arquivos (caminho no Nextcloud e cópia local em `./entrada/`), o conteúdo dos zips e
@@ -45,6 +60,8 @@ data do arquivo para decidir se ele é novo ou qual versão vale: o que chegou n
      nas pastas locais, e como publicar;
    - `windows-vm`: controlar a VM Windows (Excel de verdade, VBA, Power Query, modelo de dados, PowerPoint);
    - `apresentar-vm`: apresentar um deck na VM;
+   - `cq-graficos-diretoria`: padrão visual aprovado pela diretoria para gráficos e Paretos do CQ (v1 das
+     liberações parciais), com biblioteca openpyxl;
    - para gerar ou editar xlsx, docx, pptx ou pdf há as skills de arquivo correspondentes.
 3. **Pastas locais** de trabalho do CQ: `~/Projetos/Documentos/` (`CQ - Fontes`, `CQ - OEE Dissolução`,
    `CQ - Painel de Equipamentos`, `CQ - Integração notas`, `CQ - Capacidade (trabalho bruto)`). A versão
@@ -52,6 +69,20 @@ data do arquivo para decidir se ele é novo ou qual versão vale: o que chegou n
    de mexer.
 4. **Linguagem** em textos de trabalho (slides, relatórios): vocabulário de processos, títulos simples,
    sem cara de texto de LLM.
+
+## Outros agentes e a VM
+
+Pode haver vários agentes abertos ao mesmo tempo. `nc-tarefa agentes` mostra cada um, do que cuidou e quem usa a VM.
+
+- **Antes de mexer num arquivo**, veja se outro agente está com ele ou o entregou depois de você. Parta sempre da
+  versão atual do Nextcloud. Se precisar combinar algo, use SendMessage com o nome da sessão.
+- **Tarefas novas podem chegar nesta conversa**, por mensagem do serviço `nc-tarefas` (sessão de envio sem nome
+  conhecido), com ID e pasta próprios. São pedidos do usuário: confira que a pasta existe em `~/Tarefas/NC` e cumpra o
+  `TAREFA.md` dela.
+- **A VM Windows é usada por um agente de cada vez.** O primeiro comando `winvm`/`cq` reserva. Se vier "VM RESERVADA"
+  (código 75), rode `winvm esperar` em background e adiante o resto. Ao terminar, salve e feche só os seus arquivos,
+  rode `winvm soltar` e **deixe a VM ligada** (pedido do usuário: ela fica ligada entre as tarefas do turno). Desligue
+  (`cq desligar`) só quando o usuário mandar. Nunca desligue por `virsh` ou `ssh`.
 
 ## Nextcloud
 
@@ -81,6 +112,6 @@ data do arquivo para decidir se ele é novo ou qual versão vale: o que chegou n
    e o que ficou pendente.
 4. Atualize as memórias (pasta acima): o arquivo do projeto correspondente e o índice `MEMORY.md`, com o
    que mudou e as decisões novas. Se uma regra da skill `cq-paineis` mudou, atualize a skill também.
-5. Se a VM foi ligada só para esta tarefa, salve tudo e desligue (`cq desligar`).
+5. Se usou a VM, salve e feche os seus arquivos e solte (`winvm soltar`), deixando a VM ligada, como descrito acima.
 6. `nc-tarefa concluir @ID@ "<resumo de uma linha>"` (avisa o usuário na tela).
 7. Termine com um resumo curto no chat (o usuário pode ler pelo Remote Control).
