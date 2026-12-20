@@ -85,6 +85,12 @@ in {
       ${pkgs.util-linux}/bin/runuser -u postgres -- \
         ${config.services.postgresql.package}/bin/pg_dump nextcloud \
         > /var/backup/nextcloud-db.sql
+      # Treinador: cópia consistente do SQLite (WAL) com a API de backup.
+      if [ -f /var/lib/treinador/treino.db ]; then
+        ${pkgs.sqlite}/bin/sqlite3 /var/lib/treinador/treino.db \
+          ".backup /var/backup/treino.db"
+        chmod 600 /var/backup/treino.db
+      fi
     '';
     pruneOpts = [
       "--keep-daily 7"
@@ -142,6 +148,13 @@ in {
   networking.firewall.allowedTCPPorts = [ 80 443 ];
   networking.firewall.allowedUDPPorts = [ 41641 ];
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
+  # Treinador Conectado: API + MCP + PWA em treino.tadix.dev (módulo do flake ~/Projetos/treino).
+  # Token em /var/lib/treinador/token, gerado no primeiro start.
+  services.treinador = {
+    enable = true;
+    domain = "treino.tadix.dev";
+  };
 
   security.acme = {
     acceptTerms = true;

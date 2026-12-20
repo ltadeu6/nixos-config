@@ -17,9 +17,14 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     nix-openclaw.url = "github:openclaw/nix-openclaw";
+    # Treinador Conectado (treino.tadix.dev); repo local até ir para o Forgejo.
+    treino = {
+      url = "git+file:///home/ltadeu6/Projetos/treino";
+      inputs.nixpkgs.follows = "nixpkgs-unstable";
+    };
   };
 
-  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, agenix, zen-browser, nix-openclaw, ... }:
+  outputs = { self, nixpkgs, nixpkgs-unstable, home-manager, agenix, zen-browser, nix-openclaw, treino, ... }:
     let
       system = "x86_64-linux";
       enableOpenClaw = false;
@@ -70,6 +75,7 @@
         inherit system;
         modules = [
           ./hosts/NixOracle/configuration.nix
+          treino.nixosModules.default
           {
             nixpkgs.overlays = [
               (final: prev: {
