@@ -398,6 +398,9 @@ in {
   };
 
   services.tailscale.enable = true;
+  # mosh: shell resiliente a conexões lentas/instáveis (uso via Tailscale).
+  # O firewall local está desligado, então as portas UDP 60000-61000 já ficam acessíveis.
+  programs.mosh.enable = true;
 
   networking = {
     hostName = "Nixos"; # Define your hostname.
