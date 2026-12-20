@@ -1287,3 +1287,10 @@ Aprendidas gastando horas. **Verifique o sistema, nao o campo de status.**
 - Sempre faca commit das mudancas feitas por agentes antes de encerrar a tarefa, salvo pedido explicito em contrario.
 - Use mensagens curtas e descritivas em ingles.
 - Se o GPG falhar, prefira desabilitar assinatura naquele commit em vez de bloquear a mudanca.
+
+## Outer Wilds companion
+
+- `home/ow-companion.nix`: servico de usuario `ow-companion` que roda `~/Projetos/Codigo/ow-companion/bridge/bridge.py` (codigo fora deste repo; editar e `systemctl --user restart ow-companion`, sem switch).
+- Portas: `127.0.0.1:47780` (HTTP do mod) e `127.0.0.1:47777` (console do OWML). O OWML dentro do Wine trava no carregamento se `socketPort` apontar para porta sem ouvinte/0; o servico precisa estar no ar ao jogar com mods.
+- O jogo (Lutris, prefixo `~/Games/none`) tem o OWML instalado direto no `Managed/` por `tools/owml-install` do projeto, porque o `OWML.Launcher.exe` quebra no Wine/Mono. Detalhes no README do projeto.
+- `configs/hypr/hyprland.conf`: `render_unfocused` para `steam_app_*`, senao jogos do Proton congelam fora do workspace visivel.
