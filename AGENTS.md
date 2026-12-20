@@ -38,7 +38,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `home/wallpapers.nix`: **gerado** -- os 92 backgrounds dos 22 temas do Omarchy, baixados e verificados pelo Nix (~52 MB, nao versionados). Nao edite a mao.
 - `home/previews.nix`: **gerado** -- o `preview.png` de cada tema, usado como miniatura no seletor visual. Nao edite a mao.
 - `pkgs/`: pacotes locais chamados via `callPackage` (hoje so `sysex-controls.nix`).
-- `home/nc-tarefas.nix`: servico `nc-tarefas` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
+- `home/nc-tarefas.nix`: servicos `nc-tarefas` e `claude-rc` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
 - `configs/nc-tarefas/`: script do vigia (`nc-tarefa.py`) e instrucoes do agente lancado (`instrucoes-agente.md`).
 - `home/tf2-cfg.nix`: instala no TF2 o mastercomfig (`.vpk` baixados com versao e hash fixos) e os cfgs de `configs/tf2/`; importado por `home/ltadeu6.nix`. Ver "TF2 / cfgs e binds".
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
@@ -780,7 +780,22 @@ Fontes: `home/nc-tarefas.nix`, `configs/nc-tarefas/nc-tarefa.py`,
   `TAREFA.md`, `run.sh`, `tarefa.json`). Triagem com `claude -p` (sonnet, so
   leitura): `tarefa`/`duvida` abre `claude --dangerously-skip-permissions
   --remote-control` num kitty no workspace 9 (`hyprctl -i 0 dispatch exec`);
-  `nao` so notifica. Sem Hyprland a tarefa fica `lancar` e e reaberta depois.
+  `nao` so notifica.
+- Sem Hyprland (2026-12-20): se o `hyprctl` falhar, nao existir ou passar de 15 s,
+  o `run.sh` abre numa janela do `tmux -L nc-tarefas` (sessao `nc`, janela com o id
+  da tarefa; `tmux -L nc-tarefas attach -t nc`). A sessao e criada com
+  `systemd-run --user --scope --collect --unit nc-tarefas-tmux-<aleatorio>`, fora do
+  cgroup do servico, para reiniciar o `nc-tarefas` nao matar os agentes; se ja
+  existe, `new-window -d`. So se o tmux tambem falhar a tarefa fica `lancar` e e
+  reaberta no proximo ciclo. A notificacao diz onde o agente abriu.
+- Servico `claude-rc` (2026-12-20): `claude remote-control --spawn same-dir` em
+  `~/Tarefas`, dentro de `tmux -L claude-rc` (sessao `rc`), para abrir sessoes
+  novas pelo celular/claude.ai. O script `claude-rc-servidor` reabre o servidor 30 s
+  depois que ele sai (ele sai sozinho apos ~10 min sem rede). Na primeira vez e
+  preciso `tmux -L claude-rc attach` e responder `y` a "Enable Remote Control?" e
+  "Trust ~/Tarefas?".
+- O usuario `ltadeu6` tem `linger = true` (`hosts/Nixos/configuration.nix`): os
+  servicos de usuario `nc-tarefas` e `claude-rc` sobem no boot sem login.
 - Encaminhamento (2026-12-02): a triagem tambem escolhe o destino. Se a tarefa
   continua a entrega de um agente anterior, ou o texto pede esse agente, ela vai
   para a mesma conversa: aberta, por mensagem (`claude -p` so com `SendMessage`);

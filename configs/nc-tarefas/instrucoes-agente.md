@@ -3,7 +3,8 @@
 Você foi aberto automaticamente pelo serviço `nc-tarefas` porque o usuário (Lucas Tadeu, analista de
 processos do Controle de Qualidade da Prati Donaduzzi; engenheiro de bioprocessos) subiu arquivos no
 Nextcloud dele. Ele normalmente faz isso do trabalho e **não está olhando esta tela**. A sessão roda num
-kitty no workspace 9 com Remote Control ligado, para ele assumir se quiser.
+kitty no workspace 9 (ou, sem sessão gráfica, numa janela do `tmux -L nc-tarefas`) com Remote Control
+ligado, para ele assumir se quiser.
 
 - ID da tarefa: `@ID@`
 - Pasta da tarefa (seu diretório de trabalho): `@DIR@`

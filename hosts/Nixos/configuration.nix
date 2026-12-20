@@ -1385,6 +1385,8 @@ in {
       "uinput"
     ];
     shell = pkgs.fish;
+    # Servicos de usuario (nc-tarefas, claude-rc) sobem no boot sem login.
+    linger = true;
   };
 
   systemd.services."nix-flake-update" = {

@@ -445,7 +445,7 @@ def encaminhar(meta):
             return None
         meta.pop("agente")  # não dá para abrir a mesma conversa duas vezes
         return lancar(meta)
-    # fechado: mesma conversa, num kitty novo, com a tarefa como mensagem
+    # fechado: mesma conversa, num terminal novo (kitty, ou tmux sem Hyprland), com a tarefa como mensagem
     escrever_run(meta, dono["dir"], f"--resume {shlex.quote(dono['sessao'])}", pedido)
     return lancar(meta)
 
@@ -490,19 +490,57 @@ exec "${{SHELL:-bash}}"
     os.chmod(run, 0o755)
 
 
+TMUX_SOCK = "nc-tarefas"   # tmux -L nc-tarefas: agentes abertos sem Hyprland
+TMUX_SESSAO = "nc"
+
+
+def _rodar(cmd, timeout=15):
+    """subprocess.run que trata comando ausente e timeout como falha (rc 127/124)."""
+    try:
+        return subprocess.run(cmd, capture_output=True, text=True, timeout=timeout)
+    except FileNotFoundError as ex:
+        return subprocess.CompletedProcess(cmd, 127, "", str(ex))
+    except subprocess.TimeoutExpired:
+        return subprocess.CompletedProcess(cmd, 124, "", f"timeout: {cmd[0]}")
+
+
+def lancar_kitty(titulo, run):
+    cmd = f"[workspace 9 silent] kitty --class nc-tarefa --title {shlex.quote(titulo)} {shlex.quote(run)}"
+    r = _rodar(["hyprctl", "-i", "0", "dispatch", "exec", cmd])
+    return r.returncode == 0 and "ok" in r.stdout, (r.stdout + r.stderr).strip()
+
+
+def lancar_tmux(janela, run, cwd):
+    """Abre run.sh numa janela da sessão `nc` do `tmux -L nc-tarefas`. Sem sessão, cria uma num scope
+    próprio do systemd, para que reiniciar o serviço nc-tarefas não mate os agentes."""
+    tm = ["tmux", "-L", TMUX_SOCK]
+    if _rodar(tm + ["has-session", "-t", TMUX_SESSAO]).returncode == 0:
+        r = _rodar(tm + ["new-window", "-d", "-t", TMUX_SESSAO + ":", "-n", janela, "-c", cwd, run])
+    else:
+        unit = "nc-tarefas-tmux-" + uuid.uuid4().hex[:8]
+        r = _rodar(["systemd-run", "--user", "--scope", "--quiet", "--collect", "--unit", unit] +
+                   tm + ["new-session", "-d", "-s", TMUX_SESSAO, "-n", janela, "-c", cwd, run])
+    return r.returncode == 0, (r.stdout + r.stderr).strip()
+
+
 def lancar(meta):
     tdir = meta["dir"]
     titulo = ("NC: " + meta["triagem"].get("titulo", meta["id"]))[:60]
-    cmd = f"[workspace 9 silent] kitty --class nc-tarefa --title {shlex.quote(titulo)} {shlex.quote(tdir + '/run.sh')}"
-    r = subprocess.run(["hyprctl", "-i", "0", "dispatch", "exec", cmd], capture_output=True, text=True)
-    ok = r.returncode == 0 and "ok" in r.stdout
+    run = tdir + "/run.sh"
+    ok, saida = lancar_kitty(titulo, run)
+    onde = "num kitty no workspace 9"
+    if not ok:
+        log("kitty/Hyprland indisponível, abrindo no tmux:", saida)
+        ok, saida2 = lancar_tmux(meta["id"], run, tdir)
+        onde = f"no tmux (tmux -L {TMUX_SOCK} attach -t {TMUX_SESSAO}, janela {meta['id']})"
+        saida = saida + " | tmux: " + saida2
     meta["status"] = "em-andamento" if ok else "lancar"
     gravar(meta)
     if ok:
-        log("agente lançado", meta["id"], "retomando " + meta["agente"] if meta.get("agente") else "novo")
-        notify("Nextcloud: tarefa recebida", f"{meta['triagem'].get('titulo', '')}\nAgente aberto no workspace 9 (Remote Control ligado)")
+        log("agente lançado", onde, meta["id"], "retomando " + meta["agente"] if meta.get("agente") else "novo")
+        notify("Nextcloud: tarefa recebida", f"{meta['triagem'].get('titulo', '')}\nAgente aberto {onde} (Remote Control ligado)")
     else:
-        log("sem Hyprland, tentando depois:", r.stdout, r.stderr)
+        log("sem Hyprland nem tmux, tentando depois:", saida)
 
 
 def relancar_pendentes():
