@@ -123,6 +123,8 @@ in {
     "d /etc/nextcloud-secrets 0750 nextcloud nextcloud -"
     "d /etc/restic-secrets 0700 root root -"
     "d /var/backup 0700 root root -"
+    # APKs do Fisgada (servidos em fish.tadix.dev); enviados por ~/Projetos/Android/Fisgada/publish.sh
+    "d /var/lib/fisgada 0755 root root -"
   ];
 
   environment.etc."jupyter/jupyter_server_config.py".text = ''
@@ -204,6 +206,28 @@ in {
       enableACME = true;
       forceSSL = true;
       root = "${biolabSrc}/www";
+    };
+    # Fisgada (despertador Android): a raiz baixa direto o APK assinado mais recente.
+    # Arquivos em /var/lib/fisgada (fisgada.apk -> fisgada-X.Y.Z.apk), fora do Nix store
+    # para atualizar sem redeploy.
+    virtualHosts."fish.tadix.dev" = {
+      enableACME = true;
+      forceSSL = true;
+      root = "/var/lib/fisgada";
+      extraConfig = ''
+        types { application/vnd.android.package-archive apk; text/plain sha256; }
+        autoindex off;
+      '';
+      locations."= /" = {
+        tryFiles = "/fisgada.apk =404";
+        extraConfig = ''
+          add_header Content-Disposition 'attachment; filename="fisgada.apk"';
+          add_header Cache-Control "no-cache";
+        '';
+      };
+      locations."~ \\.apk$".extraConfig = ''
+        add_header Content-Disposition 'attachment';
+      '';
     };
     virtualHosts."jupyter.tadix.dev" = {
       enableACME = true;
