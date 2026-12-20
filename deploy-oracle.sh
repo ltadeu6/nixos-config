@@ -4,9 +4,11 @@
 set -euo pipefail
 
 MAX_BACKUPS=4
-# Cota do Always Free: 5 backups de volume na conta inteira (boot + block,
-# todos os hosts). Backups em TERMINATING ainda contam.
-ACCOUNT_BACKUP_LIMIT=5
+# Cota do Always Free: na prática 4 backups de volume na conta inteira (boot +
+# block, todos os hosts); com 4 o create falha com LimitExceeded (29/11/2026).
+# Backups em TERMINATING ainda contam. Com a cota cheia, cada deploy apaga a
+# snapshot mais antiga deste volume antes de criar a nova.
+ACCOUNT_BACKUP_LIMIT=4
 
 # Estados que ocupam cota: tudo menos TERMINATED.
 LIVE='[?"lifecycle-state"!=`TERMINATED`]'
