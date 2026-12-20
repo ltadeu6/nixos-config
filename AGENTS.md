@@ -287,7 +287,8 @@ Este modulo concentra:
 - virtualizacao:
   - `libvirtd.enable = true`
   - `docker = false`
-  - `waydroid = false`
+  - `waydroid = true` (pacote `waydroid-nftables`)
+  - `podman = true` (rootless)
 - desktop infra:
   - fontes Nerd Fonts
   - `xdg.portal` com portal GTK

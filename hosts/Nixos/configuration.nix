@@ -1595,8 +1595,13 @@ in {
   # '';
 
   virtualisation.docker.enable = false;
-  virtualisation.waydroid.enable = false;
+  virtualisation.waydroid.enable = true;
+  # kernel sem xtables legado: usar a variante nftables do script de rede
+  virtualisation.waydroid.package = pkgs.waydroid-nftables;
   virtualisation.libvirtd.enable = true;
+  # Podman rootless: isolar builds/execução de código de terceiros
+  virtualisation.podman.enable = true;
+  virtualisation.containers.enable = true;
   # virtualisation.spiceUSBRedirection.enable = true;
 
   fonts.packages = with pkgs; [ nerd-fonts.fira-code nerd-fonts.gohufont ];
