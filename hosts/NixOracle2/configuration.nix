@@ -86,6 +86,49 @@ in {
 
   services.logrotate.checkConfig = false;
 
+  # Kryoto Desktop Patchbay: saves e conquistas do Kryoto no lugar da conta
+  # kryo.to. Servidor de referencia do upstream (MIT, kryoto-desktop v0.4.2,
+  # tools/patchbay-server.mjs). Escuta so pelo tailnet (8787 nao abre na
+  # interface publica); o acesso publico e https://kryoto.tadix.dev, proxy
+  # no nginx do NixOracle. Token gerado no primeiro start em
+  # /var/lib/kryoto-patchbay/token (fora do repo e do store).
+  users.groups.kryoto-patchbay = { };
+  users.users.kryoto-patchbay = {
+    isSystemUser = true;
+    group = "kryoto-patchbay";
+  };
+  systemd.services.kryoto-patchbay = {
+    description = "Kryoto Patchbay (saves e conquistas)";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "network-online.target" ];
+    wants = [ "network-online.target" ];
+    environment = {
+      PATCHBAY_DIR = "/var/lib/kryoto-patchbay/data";
+      PATCHBAY_PORT = "8787";
+      # Os links de upload/download que o servidor entrega apontam para ca.
+      PATCHBAY_PUBLIC_URL = "https://kryoto.tadix.dev";
+    };
+    script = ''
+      umask 077
+      tok=/var/lib/kryoto-patchbay/token
+      [ -s "$tok" ] || ${pkgs.openssl}/bin/openssl rand -hex 32 > "$tok"
+      PATCHBAY_TOKEN=$(cat "$tok") exec ${pkgs.nodejs}/bin/node ${../../configs/kryoto-patchbay/patchbay-server.mjs}
+    '';
+    serviceConfig = {
+      User = "kryoto-patchbay";
+      Group = "kryoto-patchbay";
+      StateDirectory = "kryoto-patchbay";
+      StateDirectoryMode = "0700";
+      Restart = "on-failure";
+      MemoryHigh = "250M";
+      MemoryMax = "400M";
+      NoNewPrivileges = true;
+      ProtectSystem = "strict";
+      ProtectHome = true;
+      PrivateTmp = true;
+    };
+  };
+
   boot.tmp.cleanOnBoot = true;
 
   # Acesso as coisas servidas nesta box (previews, painel) fica no tailnet, nao
