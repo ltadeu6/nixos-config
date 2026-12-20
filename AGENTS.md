@@ -1062,6 +1062,7 @@ Cuidados:
 | Nextcloud 33 | `nc.tadix.dev` (era `nextcloud.tadix.dev` até 30/11/2026) | — | PostgreSQL local; admin: `ltadeu6` |
 | JupyterLab | `jupyter.tadix.dev` | `8888` | Senha protegida |
 | BioLab | `biolab.tadix.dev` | — | Site estatico do repo BioLab |
+| Mosquitto (MQTT) | `tadix.dev:8883` | `8883` | So TLS (cert ACME do `tadix.dev`) e com senha; porta aberta no NixOS e na security list da OCI |
 
 **Forgejo API:** base URL `https://git.tadix.dev/api/v1`. Token disponivel em `$FORGEJO_API_TOKEN` no ambiente de shell.
 Exemplo: `curl -H "Authorization: token $FORGEJO_API_TOKEN" https://git.tadix.dev/api/v1/user`
@@ -1077,6 +1078,13 @@ tem `Host git.tadix.dev User git`, corrigir para `User forgejo`.
 Itens salvos: dados do Nextcloud, repositorios do Forgejo, notebooks, dump PostgreSQL do Nextcloud.
 Retencao: 7 diarios, 4 semanais, 3 mensais.
 Secrets de acesso: `/etc/restic-secrets/password` e `/etc/restic-secrets/s3-env` (nao sao agenix; provisionados manualmente no VPS).
+
+**Mosquitto:** existe para o ESP32 de Wake-on-LAN de casa, que nao roda Tailscale, por isso o broker fica exposto na internet.
+Usuarios: `wol-dongle` (ACL `readwrite wol-dongle/#`) e `ltadeu6` (`readwrite #`). Senhas em
+`/etc/mosquitto-secrets/<usuario>` (root 0600, nao sao agenix, provisionadas manualmente) e copia no `pass` do Nixos em `mqtt/<usuario>`.
+O usuario `mosquitto` entra no grupo `nginx` para ler o cert, e a renovacao do ACME recarrega o servico.
+Teste: `mosquitto_sub -h tadix.dev -p 8883 --cafile /etc/ssl/certs/ca-certificates.crt -u ltadeu6 -P "$(pass show mqtt/ltadeu6 | head -1)" -t '#' -v`.
+Nao use `--capath /etc/ssl/certs`: no NixOS o diretorio nao tem os links por hash e o cliente falha com "Protocol error".
 
 ### Deploy NixOracle (com snapshot automatica)
 
