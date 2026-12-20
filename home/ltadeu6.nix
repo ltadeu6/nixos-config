@@ -475,7 +475,13 @@ in
     bat
     alpaca
     ispell
-    cartridges
+    # 2.12.1 quebra ao abrir com PyGObject novo: Gtk.Label(label=<int>) -> TypeError.
+    (cartridges.overrideAttrs (old: {
+      postPatch = (old.postPatch or "") + ''
+        substituteInPlace cartridges/window.py \
+          --replace-fail "label=games_no," "label=str(games_no),"
+      '';
+    }))
     libvterm
     libgccjit
     pavucontrol
