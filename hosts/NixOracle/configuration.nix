@@ -128,6 +128,7 @@ in {
     "d /home/${username}/notebooks 0750 ${username} users -"
     "d /etc/nextcloud-secrets 0750 nextcloud nextcloud -"
     "d /etc/restic-secrets 0700 root root -"
+    "d /etc/mosquitto-secrets 0700 root root -"
     "d /var/backup 0700 root root -"
     # APKs do Fisgada (servidos em fish.tadix.dev); enviados por ~/Projetos/Android/Fisgada/publish.sh
     "d /var/lib/fisgada 0755 root root -"
@@ -145,9 +146,40 @@ in {
 
   services.tailscale.enable = true;
 
-  networking.firewall.allowedTCPPorts = [ 80 443 ];
+  networking.firewall.allowedTCPPorts = [ 80 443 8883 ];
   networking.firewall.allowedUDPPorts = [ 41641 ];
   networking.firewall.trustedInterfaces = [ "tailscale0" ];
+
+  # MQTT para o ESP32 de casa (Wake-on-LAN do PC Nixos). O ESP32 não roda Tailscale,
+  # então o broker fica na internet: só TLS (8883, cert do tadix.dev) e só com senha.
+  # A porta 8883 também precisa estar liberada na security list da OCI.
+  # Senhas: /etc/mosquitto-secrets/<usuário> (root 0600, provisionadas à mão,
+  # cópia no `pass` do Nixos em mqtt/<usuário>).
+  services.mosquitto = {
+    enable = true;
+    listeners = [{
+      port = 8883;
+      settings = {
+        certfile = "/var/lib/acme/tadix.dev/fullchain.pem";
+        keyfile = "/var/lib/acme/tadix.dev/key.pem";
+      };
+      users = {
+        # o dongle ESPHome publica e assina só no próprio prefixo
+        wol-dongle = {
+          passwordFile = "/etc/mosquitto-secrets/wol-dongle";
+          acl = [ "readwrite wol-dongle/#" ];
+        };
+        # celular, scripts e o nc-tarefas
+        ltadeu6 = {
+          passwordFile = "/etc/mosquitto-secrets/ltadeu6";
+          acl = [ "readwrite #" ];
+        };
+      };
+    }];
+  };
+  # o cert do tadix.dev é acme:nginx 0640
+  users.users.mosquitto.extraGroups = [ "nginx" ];
+  security.acme.certs."tadix.dev".reloadServices = [ "mosquitto.service" ];
 
   # Treinador Conectado: API + MCP + PWA em treino.tadix.dev (módulo do flake ~/Projetos/treino).
   # Token em /var/lib/treinador/token, gerado no primeiro start.
