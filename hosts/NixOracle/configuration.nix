@@ -157,18 +157,47 @@ in {
       enableACME = true;
       forceSSL = true;
     };
-    virtualHosts."git.tadix.dev" = {
+    virtualHosts."git.tadix.dev" = let
+      forgejoProxy = ''
+        proxy_set_header Host $host;
+        proxy_set_header X-Real-IP $remote_addr;
+        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+        client_max_body_size 500m;
+      '';
+    in {
       enableACME = true;
       forceSSL = true;
+      # robôs da Alibaba Cloud (47.x, 8.208/12, user-agent de Chrome falso) baixavam
+      # zip/tar.gz/bundle de cada commit e subpasta: ~7 GB de repo-archive a cada 20 min
+      # (disco cheio em 07/2026, 10/11 e 12/11/2026)
+      extraConfig = ''
+        deny 47.74.0.0/15;
+        deny 47.76.0.0/14;
+        deny 47.80.0.0/12;
+        deny 47.235.0.0/16;
+        deny 47.236.0.0/14;
+        deny 47.240.0.0/12;
+        deny 8.208.0.0/12;
+      '';
       locations."/" = {
         proxyPass = "http://127.0.0.1:3000";
         proxyWebsockets = true;
+        extraConfig = forgejoProxy;
+      };
+      # o fetchFromGitea do biolabSrc (acima) baixa daqui
+      locations."^~ /ltadeu6/BioLab/archive/" = {
+        proxyPass = "http://127.0.0.1:3000";
+        extraConfig = forgejoProxy;
+      };
+      # demais archives (zip/tar.gz/bundle) só pela Tailscale ou pelo próprio servidor
+      locations."~ ^/[^/]+/[^/]+/archive/" = {
+        proxyPass = "http://127.0.0.1:3000";
         extraConfig = ''
-          proxy_set_header Host $host;
-          proxy_set_header X-Real-IP $remote_addr;
-          proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-          client_max_body_size 500m;
-        '';
+          allow 127.0.0.1;
+          allow ::1;
+          allow 100.64.0.0/10;
+          deny all;
+        '' + forgejoProxy;
       };
     };
     virtualHosts."biolab.tadix.dev" = {
@@ -267,12 +296,13 @@ in {
       };
       service.DISABLE_REGISTRATION = true;
       log.LEVEL = "Warn";
-      # o cache de repo-archive crescia sem limite (29 GB em 07/2026, 26 GB em 11/2026) e enchia o disco
+      # o cache de repo-archive crescia sem limite (29 GB em 07/2026, 26 GB em 11/2026) e enchia o disco;
+      # o bloqueio principal está no nginx (git.tadix.dev); isto é a segunda proteção
       "cron.archive_cleanup" = {
         ENABLED = true;
         RUN_AT_START = true;
-        SCHEDULE = "@midnight";
-        OLDER_THAN = "24h";
+        SCHEDULE = "@every 2h";
+        OLDER_THAN = "2h";
       };
     };
   };
