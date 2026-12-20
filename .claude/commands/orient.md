@@ -147,7 +147,7 @@ Limite free tier: **5 snapshots**. Apague antigas antes de criar novas.
 |---------|-----|---------------|
 | homepage | `tadix.dev` | — |
 | Forgejo | `git.tadix.dev` | 3000 |
-| Nextcloud 32 | `nextcloud.tadix.dev` | — |
+| Nextcloud 32 | `nc.tadix.dev` (era `nextcloud.tadix.dev` até 30/11/2026) | — |
 | JupyterLab | `jupyter.tadix.dev` | 8888 |
 | BioLab (site estático) | `biolab.tadix.dev` | — |
 

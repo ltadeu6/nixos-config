@@ -153,7 +153,7 @@ in {
       forceSSL = true;
       root = "${site}";
     };
-    virtualHosts."nextcloud.tadix.dev" = {
+    virtualHosts."nc.tadix.dev" = {
       enableACME = true;
       forceSSL = true;
     };
@@ -195,7 +195,7 @@ in {
   services.nextcloud = {
     enable = true;
     package = pkgs.nextcloud33;
-    hostName = "nextcloud.tadix.dev";
+    hostName = "nc.tadix.dev";
     https = true;
     database.createLocally = true;
     config = {
