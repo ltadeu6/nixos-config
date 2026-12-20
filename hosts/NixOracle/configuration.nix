@@ -274,6 +274,15 @@ in {
         add_header Content-Disposition 'attachment';
       '';
     };
+    # Destravar Excel: página 100% estática que remove proteções NÃO
+    # criptografadas (planilha, pasta de trabalho, senha de modificação) de
+    # arquivos .xlsx/.xlsm. Todo o processamento roda no navegador (JSZip
+    # vendorizado); o servidor só entrega os arquivos estáticos.
+    virtualHosts."excel.tadix.dev" = {
+      enableACME = true;
+      forceSSL = true;
+      root = "${./excel}";
+    };
     virtualHosts."jupyter.tadix.dev" = {
       enableACME = true;
       forceSSL = true;

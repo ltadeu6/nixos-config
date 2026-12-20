@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Destravar Excel — remove proteção de planilha e pasta de trabalho</title>
+<meta name="description" content="Remove senhas de proteção de planilha e de pasta de trabalho de arquivos Excel (.xlsx/.xlsm). Tudo roda no seu navegador — o arquivo nunca sai do seu computador.">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔓</text></svg>">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<main>
+  <header>
+    <h1><span class="lock">🔓</span> Destravar Excel</h1>
+    <p class="sub">Remove a <strong>proteção de planilha</strong>, de <strong>pasta de trabalho</strong>, a <strong>senha de modificação</strong> e a <strong>senha do projeto VBA</strong> de arquivos <code>.xlsx</code> / <code>.xlsm</code>.</p>
+    <p class="privacy">🔒 Tudo acontece <strong>no seu navegador</strong>. Seu arquivo <strong>não é enviado</strong> a nenhum servidor — pode conferir desconectando a internet depois de abrir a página.</p>
+  </header>
+
+  <section id="drop" class="drop" tabindex="0" aria-label="Solte o arquivo aqui ou clique para escolher">
+    <input type="file" id="file" accept=".xlsx,.xlsm,.xltx,.xltm" hidden>
+    <div class="drop-inner">
+      <div class="drop-icon">📄</div>
+      <p class="drop-main">Arraste um arquivo aqui</p>
+      <p class="drop-or">ou <button type="button" id="pick" class="link">clique para escolher</button></p>
+      <p class="drop-hint">.xlsx, .xlsm, .xltx, .xltm</p>
+    </div>
+  </section>
+
+  <section id="result" class="result" hidden></section>
+
+  <details class="about">
+    <summary>Como funciona / o que não dá</summary>
+    <div class="about-body">
+      <p>Um arquivo <code>.xlsx</code>/<code>.xlsm</code> é, por dentro, um ZIP de XMLs. Essas três proteções <em>não são criptografia</em>: são apenas um hash de senha guardado ao lado dos dados, que continuam legíveis. Esta ferramenta abre o ZIP, apaga as marcações de proteção e reempacota o arquivo — sem precisar da senha e sem força bruta.</p>
+      <ul>
+        <li><strong>Proteção de planilha</strong> (Revisão › Proteger Planilha) — removida de todas as abas, inclusive abas de gráfico.</li>
+        <li><strong>Proteção da pasta de trabalho</strong> (estrutura/janelas) — removida.</li>
+        <li><strong>Senha de modificação</strong> ("somente leitura" / senha para gravar) — removida.</li>
+        <li><strong>Senha do projeto VBA</strong> (macros) — removida reescrevendo os campos <code>CMG</code>/<code>DPB</code>/<code>GC</code> do projeto para o estado "sem proteção" (MS-OVBA §2.4.3, que é só ofuscação reversível, não criptografia). O código das macros fica intacto.</li>
+      </ul>
+      <p class="warn"><strong>O que esta ferramenta <u>não</u> faz:</strong></p>
+      <ul>
+        <li><strong>Senha de abertura</strong> (Criptografar com Senha) — isso <em>é</em> criptografia AES de verdade; sem a senha não há como abrir, e esta ferramenta não tenta adivinhar.</li>
+        <li><strong>Formato antigo <code>.xls</code></strong> (binário, pré-2007) — não suportado; salve como <code>.xlsx</code> no Excel e use aqui.</li>
+      </ul>
+      <p class="fineprint">Use apenas em arquivos que são seus ou que você tem autorização para alterar — por exemplo, recuperar acesso a uma planilha que você mesmo protegeu e esqueceu a senha.</p>
+    </div>
+  </details>
+
+  <footer>
+    <p>Código aberto · <a href="https://git.tadix.dev/ltadeu6">git.tadix.dev</a> · usa <a href="https://stuk.github.io/jszip/" rel="noopener">JSZip</a> (MIT) e <a href="https://github.com/SheetJS/js-cfb" rel="noopener">cfb.js</a> (Apache-2.0)</p>
+  </footer>
+</main>
+
+<script src="vendor/jszip.min.js"></script>
+<script src="vendor/cfb.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

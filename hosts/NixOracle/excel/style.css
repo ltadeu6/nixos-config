@@ -1,0 +1,83 @@
+:root {
+  --bg: #0f1115;
+  --panel: #171a21;
+  --panel-2: #1e222b;
+  --border: #2a2f3a;
+  --text: #e6e8ec;
+  --muted: #9aa3b2;
+  --accent: #1f9d55;
+  --accent-2: #27c06a;
+  --warn: #e0a106;
+  --danger: #e5484d;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  background: radial-gradient(1200px 600px at 50% -10%, #1a2130 0%, var(--bg) 60%);
+  color: var(--text);
+  line-height: 1.55;
+  min-height: 100vh;
+}
+main { max-width: 720px; margin: 0 auto; padding: 2.5rem 1.25rem 3rem; }
+header { text-align: center; margin-bottom: 1.75rem; }
+h1 { font-size: 2rem; margin: 0 0 .4rem; letter-spacing: -.02em; }
+.lock { filter: drop-shadow(0 0 10px rgba(39,192,106,.4)); }
+.sub { color: var(--text); margin: .25rem 0 .75rem; }
+.sub code, .about code, footer code { background: var(--panel-2); padding: .05em .4em; border-radius: 6px; font-size: .9em; }
+.privacy {
+  display: inline-block; color: var(--accent-2); background: rgba(39,192,106,.08);
+  border: 1px solid rgba(39,192,106,.25); border-radius: 999px; padding: .5rem 1rem;
+  font-size: .92rem; margin: 0;
+}
+.privacy strong { color: var(--accent-2); }
+
+.drop {
+  background: var(--panel); border: 2px dashed var(--border); border-radius: var(--radius);
+  padding: 3rem 1.5rem; text-align: center; cursor: pointer; transition: .15s ease;
+  outline: none;
+}
+.drop:hover, .drop:focus-visible { border-color: var(--accent); background: var(--panel-2); }
+.drop.dragover { border-color: var(--accent-2); background: rgba(39,192,106,.06); transform: scale(1.01); }
+.drop.busy { opacity: .7; pointer-events: none; }
+.drop-icon { font-size: 2.6rem; margin-bottom: .4rem; }
+.drop-main { font-size: 1.15rem; font-weight: 600; margin: .2rem 0; }
+.drop-or { color: var(--muted); margin: .2rem 0; }
+.drop-hint { color: var(--muted); font-size: .85rem; margin-top: .6rem; }
+.link { background: none; border: none; color: var(--accent-2); cursor: pointer; font: inherit; text-decoration: underline; padding: 0; }
+
+.result { margin-top: 1.5rem; }
+.card { background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); padding: 1.25rem 1.4rem; }
+.card.ok { border-color: rgba(39,192,106,.4); }
+.card.none { border-color: rgba(224,161,6,.4); }
+.card.err { border-color: rgba(229,72,77,.5); }
+.card h2 { margin: 0 0 .5rem; font-size: 1.15rem; display: flex; align-items: center; gap: .5rem; }
+.card .fname { color: var(--muted); font-size: .88rem; word-break: break-all; margin: 0 0 .9rem; }
+ul.changes { list-style: none; padding: 0; margin: 0 0 1rem; }
+ul.changes li { padding: .35rem 0 .35rem 1.6rem; position: relative; border-top: 1px solid var(--border); }
+ul.changes li:first-child { border-top: none; }
+ul.changes li.done::before { content: "✓"; color: var(--accent-2); position: absolute; left: 0; font-weight: 700; }
+ul.changes li.skip::before { content: "•"; color: var(--muted); position: absolute; left: 0; }
+ul.changes li.warn::before { content: "!"; color: var(--warn); position: absolute; left: 0; font-weight: 700; }
+ul.changes li small { color: var(--muted); display: block; }
+.btn {
+  display: inline-flex; align-items: center; gap: .5rem; background: var(--accent); color: #fff;
+  border: none; border-radius: 10px; padding: .7rem 1.2rem; font-size: 1rem; font-weight: 600;
+  cursor: pointer; text-decoration: none;
+}
+.btn:hover { background: var(--accent-2); }
+.btn.secondary { background: var(--panel-2); color: var(--text); border: 1px solid var(--border); }
+.btn-row { display: flex; gap: .6rem; flex-wrap: wrap; }
+
+.about { margin-top: 2rem; background: var(--panel); border: 1px solid var(--border); border-radius: var(--radius); }
+.about summary { cursor: pointer; padding: 1rem 1.3rem; font-weight: 600; }
+.about-body { padding: 0 1.3rem 1.2rem; color: var(--muted); }
+.about-body ul { padding-left: 1.2rem; }
+.about-body strong { color: var(--text); }
+.about-body .warn strong { color: var(--warn); }
+.fineprint { font-size: .85rem; border-top: 1px solid var(--border); padding-top: .8rem; }
+
+footer { text-align: center; color: var(--muted); font-size: .85rem; margin-top: 2rem; }
+footer a { color: var(--muted); }
+a { color: var(--accent-2); }
