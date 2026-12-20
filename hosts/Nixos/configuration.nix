@@ -338,6 +338,9 @@ in {
         minecraft_rcon_password.file =
           ../../secrets/minecraft_rcon_password.age;
       } // lib.optionalAttrs
+      (builtins.pathExists ../../secrets/samba_vm_password.age) {
+        samba_vm_password.file = ../../secrets/samba_vm_password.age;
+      } // lib.optionalAttrs
       (builtins.pathExists ../../secrets/oci_key.age) {
         oci_key = {
           file = ../../secrets/oci_key.age;
@@ -1599,6 +1602,59 @@ in {
   # kernel sem xtables legado: usar a variante nftables do script de rede
   virtualisation.waydroid.package = pkgs.waydroid-nftables;
   virtualisation.libvirtd.enable = true;
+
+  # Samba só para as VMs Windows do libvirt (pool do winvm: win11-3 e workers win11-wN).
+  # Compartilha as planilhas do CQ para que qualquer instância trabalhe nos mesmos arquivos.
+  # O firewall local está desligado, então o smbd escuta só no virbr0 e só aceita 192.168.122.0/24.
+  # Senha do usuário Samba: secret samba_vm_password (cópia no pass em samba/vm-cq).
+  services.samba = {
+    enable = true;
+    openFirewall = false;
+    nmbd.enable = false;
+    winbindd.enable = false;
+    settings = {
+      global = {
+        "server min protocol" = "SMB3";
+        "interfaces" = "virbr0";
+        "bind interfaces only" = "yes";
+        "hosts allow" = "192.168.122.";
+        "hosts deny" = "ALL";
+        "map to guest" = "never";
+        "load printers" = "no";
+        "printing" = "bsd";
+        "printcap name" = "/dev/null";
+        "disable spoolss" = "yes";
+      };
+      cq = {
+        path = "/home/${username}/Projetos/Documentos/CQ - VM";
+        "valid users" = username;
+        "force user" = username;
+        "force group" = "users";
+        "read only" = "no";
+        "create mask" = "0644";
+        "directory mask" = "0755";
+      };
+    };
+  };
+  # O virbr0 só existe depois que o libvirt sobe a rede default; com "bind interfaces only" o smbd
+  # precisa dele na partida.
+  systemd.services.samba-smbd = {
+    after = [ "libvirtd.service" ];
+    wants = [ "libvirtd.service" ];
+    serviceConfig.ExecStartPre = [
+      "${pkgs.bash}/bin/bash -c 'for i in $(seq 60); do [ -e /sys/class/net/virbr0 ] && exit 0; sleep 1; done; exit 0'"
+    ];
+  };
+  systemd.services.samba-vm-user = lib.mkIf (config.age.secrets ? samba_vm_password) {
+    description = "Senha Samba do ${username} (compartilhamento das VMs) a partir do agenix";
+    wantedBy = [ "multi-user.target" ];
+    after = [ "samba-smbd.service" ];
+    serviceConfig.Type = "oneshot";
+    script = ''
+      p=$(cat ${config.age.secrets.samba_vm_password.path})
+      printf '%s\n%s\n' "$p" "$p" | ${config.services.samba.package}/bin/smbpasswd -s -a ${username}
+    '';
+  };
   # Podman rootless: isolar builds/execução de código de terceiros
   virtualisation.podman.enable = true;
   virtualisation.containers.enable = true;

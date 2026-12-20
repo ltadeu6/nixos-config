@@ -21,4 +21,5 @@ in {
   "secrets/minecraft_rcon_password.age".publicKeys = [ users.ltadeu6 systems.Nixos ];
   "secrets/oci_key.age".publicKeys = [ users.ltadeu6 systems.Nixos ];
   "secrets/oci_config.age".publicKeys = [ users.ltadeu6 systems.Nixos ];
+  "secrets/samba_vm_password.age".publicKeys = [ users.ltadeu6 systems.Nixos ];
 }
