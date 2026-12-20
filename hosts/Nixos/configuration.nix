@@ -408,6 +408,9 @@ in {
         address = "192.168.1.150";
         prefixLength = 16;
       }];
+      # Wake-on-LAN (magic packet). Ligar do jozz: pacote mágico para
+      # 9c:6b:00:19:c2:31. Precisa também do WOL/"Power On by PCI-E" na BIOS.
+      enp4s0.wakeOnLan.enable = true;
     };
     defaultGateway = "192.168.1.1";
     nameservers = [ "8.8.8.8" "1.1.1.1" ];
