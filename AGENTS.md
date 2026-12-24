@@ -804,6 +804,13 @@ Fontes: `home/nc-tarefas.nix`, `configs/nc-tarefas/nc-tarefa.py`,
   cgroup do servico, para reiniciar o `nc-tarefas` nao matar os agentes; se ja
   existe, `new-window -d`. So se o tmux tambem falhar a tarefa fica `lancar` e e
   reaberta no proximo ciclo. A notificacao diz onde o agente abriu.
+- Ligar o PC sozinho (2026-12-24): o `nc-tarefa` publica a lista de vistos em
+  `/var/lib/acordar-pc/vistos.json` no NixOracle (so quando muda). La, o servico
+  `acordar-pc` (`hosts/NixOracle/acordar-pc.nix`, `configs/nc-tarefas/acordar-pc.py`)
+  compara a cada 60 s com `files/`, usando `ignorado()` do proprio `nc-tarefa.py`.
+  Novidade igual por dois ciclos + dongle `online` + `pc_ligado` = `OFF` → `PRESS` em
+  `wol-dongle/button/ligar_pc/command`. No maximo 3 pedidos por lote, um a cada 5 min.
+  Mudou `ignorado()`, `chave()` ou `VERSAO`? Precisa de deploy tambem no NixOracle.
 - Servico `claude-rc` (2026-12-20): `claude remote-control --spawn same-dir` em
   `~/Tarefas`, dentro de `tmux -L claude-rc` (sessao `rc`), para abrir sessoes
   novas pelo celular/claude.ai. O script `claude-rc-servidor` reabre o servidor 30 s

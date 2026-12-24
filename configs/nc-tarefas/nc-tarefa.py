@@ -62,6 +62,7 @@ MODELO = os.environ.get("NC_TAREFA_MODELO", "claude-opus-5-6")
 POLL = int(os.environ.get("NC_TAREFA_POLL", "60"))
 PERGUNTAS = "Claude/Perguntas"
 ARQUIVO_LOCAL = os.environ.get("NC_TAREFA_ARQUIVO", HOME + "/Projetos/Documentos/Nextcloud - arquivo do servidor")
+ACORDAR_DIR = "/var/lib/acordar-pc"
 TMP_REMOTO = NC_DATA + "/.nc-tarefa-tmp"
 SSH_OPTS = ["-o", "BatchMode=yes", "-o", "ConnectTimeout=20", "-o", "ServerAliveInterval=15"]
 
@@ -153,7 +154,33 @@ def marcar_vistos(caminhos):
             else:
                 e.d["vistos"].pop(c, None)
             e.d["pendentes"].pop(c, None)
+    publicar_vistos()
     return snap
+
+
+_publicado = None
+
+
+def publicar_vistos():
+    """Manda ao servidor a lista do que já foi visto: com o PC desligado, é por ela que o
+    acordar-pc (NixOracle) sabe que chegou coisa nova e liga o PC. Falha aqui não atrapalha a tarefa."""
+    global _publicado
+    try:
+        with Estado() as e:
+            if e.d is None:
+                return
+            dados = json.dumps({"versao": e.d.get("versao"), "vistos": e.d["vistos"]}).encode()
+        if dados == _publicado:
+            return
+        # chmod: quem lê é o usuário acordar-pc; 3 = o servidor ainda não tem o serviço
+        r = ssh(f"cd {ACORDAR_DIR} 2>/dev/null || exit 3; t=$(mktemp vistos.XXXXXX) && cat > $t && chmod 644 $t && mv -f $t vistos.json",
+                input=dados, capture_output=True, timeout=60)
+        if r.returncode == 0:
+            _publicado = dados
+        elif r.returncode != 3:
+            log("lista de vistos não publicada:", r.stderr.decode(errors="replace")[-200:])
+    except Exception as ex:  # noqa: BLE001
+        log("lista de vistos não publicada:", ex)
 
 
 # ---------- tarefas
@@ -572,6 +599,7 @@ def cmd_vigiar(a):
             ciclo()
         except Exception as ex:  # noqa: BLE001
             log("erro:", ex)
+        publicar_vistos()
         time.sleep(POLL)
 
 

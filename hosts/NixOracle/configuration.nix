@@ -34,6 +34,7 @@ let
 in {
   imports = [
     ./hardware-configuration.nix
+    ./acordar-pc.nix
   ];
 
   nixpkgs.config.allowUnfreePredicate = pkg:
