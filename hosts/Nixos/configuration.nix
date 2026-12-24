@@ -234,7 +234,11 @@ let
           (zenExtension "ublock-origin" "uBlock0@raymondhill.net")
           (zenExtension "sponsorblock" "sponsorBlocker@ajay.app")
           (zenExtension "proton-vpn-firefox-extension" "vpn@proton.ch")
-          (zenExtension "darkreader" "addon@darkreader.org")
+          # "blocked" tambem desinstala a copia que ja estava no perfil.
+          {
+            name = "addon@darkreader.org";
+            value.installation_mode = "blocked";
+          }
         ];
       };
     };

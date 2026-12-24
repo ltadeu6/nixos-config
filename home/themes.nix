@@ -639,59 +639,148 @@ let
       user_pref("toolkit.legacyUserProfileCustomizations.stylesheets", true);
     '';
 
-  # Interface do Zen. Sobrescreve as VARIAVEIS de tema do Firefox em vez de
-  # mirar elementos: a Zen reescreve boa parte do chrome, e seletor de
-  # elemento quebra a cada atualizacao dela, enquanto as variaveis continuam
-  # sendo lidas pelo tema base.
+  # Mesma fonte da barra (configs/noctalia/config.toml). O nome do arquivo e
+  # "GohuFont 14 Nerd Font Mono"; a pilha cai para FiraCode se ela sumir.
+  zenFonte =
+    ''"GohuFont 14 Nerd Font Mono", "FiraCode Nerd Font Mono", monospace'';
+
+  # Interface do Zen. Sobrescreve as VARIAVEIS de tema em vez de mirar
+  # elementos: a Zen reescreve boa parte do chrome, e seletor de elemento
+  # quebra a cada atualizacao dela.
+  #
+  # As --zen-* sao as que valem de fato (zen-styles/zen-theme.css, conferido na
+  # 1.24.3b); so com as do Firefox a janela ficava no cinza padrao. O
+  # `!important` e necessario porque a Zen grava varias delas inline no :root.
+  zenVars = p: ''
+      --zen-primary-color: ${p.accent} !important;
+      --zen-branding-dark: ${p.background} !important;
+      --zen-branding-paper: ${p.foreground} !important;
+      --zen-branding-bg: ${p.background} !important;
+      --zen-branding-bg-reverse: ${p.foreground} !important;
+      --zen-colors-primary: ${p.selection} !important;
+      --zen-colors-secondary: ${p.lighter_background} !important;
+      --zen-colors-tertiary: ${p.background} !important;
+      --zen-colors-hover-bg: ${p.selection} !important;
+      --zen-colors-primary-foreground: ${p.foreground} !important;
+      --zen-colors-border: ${p.selection} !important;
+      --zen-colors-border-contrast: ${p.muted} !important;
+      --zen-colors-input-bg: ${p.lighter_background} !important;
+      --zen-input-border-color: ${p.muted} !important;
+      --zen-dialog-background: ${p.background} !important;
+      --zen-in-content-dialog-background: ${p.background} !important;
+      --in-content-page-background: ${p.background} !important;
+      --in-content-page-color: ${p.foreground} !important;
+      --in-content-box-background: ${p.lighter_background} !important;
+      --in-content-accent-color: ${p.accent} !important;
+      --in-content-primary-button-background: ${p.accent} !important;
+      --in-content-primary-button-text-color: ${p.background} !important;
+      --background-color-canvas: ${p.background} !important;
+      --background-color-box: ${p.lighter_background} !important;
+      --text-color: ${p.foreground} !important;
+      --link-color: ${p.accent} !important;
+      --color-accent-primary: ${p.accent} !important;
+      --focus-outline-color: ${p.accent} !important;
+  '';
+
   zenUserChrome = p: ''
     /* GERADO -- nao edite. Vem do tema ativo do sistema (home/themes.nix). */
     :root {
-      --lwt-accent-color: ${p.background};
-      --lwt-text-color: ${p.foreground};
-      --toolbar-bgcolor: ${p.background};
-      --toolbar-color: ${p.foreground};
-      --toolbar-field-background-color: ${p.dark_background};
-      --toolbar-field-color: ${p.foreground};
-      --toolbar-field-focus-background-color: ${p.selection};
-      --tab-selected-bgcolor: ${p.selection};
-      --tab-selected-textcolor: ${p.bright_foreground};
-      --toolbarbutton-icon-fill: ${p.foreground};
-      --focus-outline-color: ${p.accent};
-      --urlbar-box-bgcolor: ${p.dark_background};
-      --panel-background: ${p.background};
-      --panel-color: ${p.foreground};
-      --panel-border-color: ${p.muted};
+    ${zenVars p}
+      --toolbox-textcolor: ${p.foreground} !important;
+      --toolbar-color: ${p.foreground} !important;
+      --toolbar-text-color: ${p.foreground} !important;
+      --toolbar-field-color: ${p.foreground} !important;
+      --toolbar-field-focus-color: ${p.foreground} !important;
+      --toolbar-field-background-color: ${p.lighter_background} !important;
+      --toolbar-field-focus-background-color: ${p.lighter_background} !important;
+      --zen-urlbar-background: ${p.background} !important;
+      --urlbarView-highlight-background: ${p.selection} !important;
+      --urlbarView-highlight-color: ${p.bright_foreground} !important;
+      --urlbar-box-bgcolor: ${p.lighter_background} !important;
+      --arrowpanel-background: ${p.background} !important;
+      --arrowpanel-color: ${p.foreground} !important;
+      --arrowpanel-border-color: ${p.muted} !important;
+      --panel-background: ${p.background} !important;
+      --panel-color: ${p.foreground} !important;
+      --panel-border-color: ${p.muted} !important;
+      --tab-selected-bgcolor: ${p.selection} !important;
+      --tab-selected-textcolor: ${p.bright_foreground} !important;
+    }
+
+    /* Janela anonima mantem o fundo proprio da Zen, para dar para distinguir. */
+    :root:not([zen-private-window="true"]),
+    :root:not([zen-private-window="true"]) .zen-browser-generic-background {
+      --zen-main-browser-background: ${p.dark_background} !important;
+      --zen-main-browser-background-old: ${p.dark_background} !important;
+      --zen-main-browser-background-toolbar: ${p.dark_background} !important;
+      --zen-main-browser-background-toolbar-old: ${p.dark_background} !important;
+      --zen-themed-toolbar-bg-transparent: ${p.dark_background} !important;
+    }
+
+    /* Icones dos sites nas abas sempre em cinza, para nao saltarem sobre o
+       tema; a aba ativa (inclusive fixada) so fica mais nitida. */
+    .tab-icon-image {
+      filter: grayscale(1) opacity(0.7) !important;
+      transition: filter 0.15s ease;
+    }
+    .tabbrowser-tab:is([selected], [multiselected], :hover) .tab-icon-image {
+      filter: grayscale(1) !important;
+    }
+    /* Brilho com a cor do site atras da aba fixada (Essentials) ativa. */
+    .tabbrowser-tab .tab-background::after {
+      filter: blur(20px) grayscale(1) !important;
+    }
+
+    /* A caixa de busca redefine as proprias variaveis nela mesma. */
+    .urlbar-background {
+      --zen-urlbar-background-base: ${p.background} !important;
+      --zen-urlbar-background-transparent: ${p.background} !important;
+      outline-color: ${p.muted} !important;
+    }
+
+    :root, :root * {
+      font-family: ${zenFonte} !important;
     }
   '';
 
-  # Paginas web. SEM `!important` de proposito: qualquer site que defina o
-  # proprio fundo ganha, e so documento sem estilo (texto puro, listagem de
-  # diretorio, pagina simples) recebe a paleta. Injetar com !important
-  # deixaria o tema "completo" e estragaria layout em site de verdade.
+  # Paginas web: nao pintar nada. Uma regra em `html` (mesmo sem !important)
+  # vale para todo site que nao define o proprio fundo, e se ele define so o
+  # texto (preto) a pagina fica ilegivel: escuro sobre escuro. Ver 23/12/2026.
   #
-  # As paginas internas do Firefox recebem tratamento separado, porque ali
-  # dava para ser mais assertivo sem risco de quebrar site de terceiro.
+  # So texto puro, listagem de diretorio, YouTube e WhatsApp recebem a paleta.
+  # Os dois sites tem o CSS calculado no build por configs/zen/temas-web.
   zenUserContent = p: ''
     /* GERADO -- nao edite. Vem do tema ativo do sistema (home/themes.nix). */
 
-    /* Documento sem estilo proprio: o site sobrescreve isto sem esforco. */
-    html {
-      background-color: ${p.background};
-      color: ${p.foreground};
-    }
-
-    /* Links em documento sem estilo. */
-    html a:link { color: ${p.accent}; }
-    html a:visited { color: ${p.magenta}; }
-
-    /* Texto puro e listagem de diretorio, onde nao ha CSS do site algum. */
     @-moz-document media-document(plain), url-prefix(file://) {
       body, pre {
         background-color: ${p.background};
         color: ${p.foreground};
       }
     }
+
+    /* Paginas internas: configuracoes, extensoes, nova aba... */
+    @-moz-document url-prefix("about:"), url-prefix("chrome:") {
+      :root {
+      ${zenVars p}
+      }
+      :root, :root * {
+        font-family: ${zenFonte} !important;
+        scrollbar-color: ${p.muted} ${p.background} !important;
+      }
+    }
   '';
+
+  zenUserContentFile = name: p:
+    pkgs.runCommand "${name}-zen-userContent.css" {
+      nativeBuildInputs = [ pkgs.nodejs ];
+      paleta = builtins.toJSON p;
+      base = zenUserContent p;
+      passAsFile = [ "paleta" "base" ];
+    } ''
+      cat "$basePath" > $out
+      node ${../configs/zen/temas-web}/gerar.js "$paletaPath" ${lib.escapeShellArg zenFonte} >> $out
+    '';
 
   mkThumb = name: w:
     pkgs.runCommand "thumb-${name}-${w.name}.png" {
@@ -730,8 +819,7 @@ let
       "zen-user.js" = pkgs.writeText "${name}-zen-user.js" (zenUserJs p);
       "zen-userChrome.css" =
         pkgs.writeText "${name}-zen-userChrome.css" (zenUserChrome p);
-      "zen-userContent.css" =
-        pkgs.writeText "${name}-zen-userContent.css" (zenUserContent p);
+      "zen-userContent.css" = zenUserContentFile name p;
       # Nome fixo: `load-theme` procura <simbolo>-theme.el no
       # custom-theme-load-path, que o config.el aponta para o tema atual.
       "doom-omarchy-theme.el" =
