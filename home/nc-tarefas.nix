@@ -22,9 +22,17 @@ let
   # em ~/Tarefas. Sem rede por ~10 min o servidor sai sozinho; o laco o reabre.
   claude-rc-servidor = pkgs.writeShellApplication {
     name = "claude-rc-servidor";
+    runtimeInputs = [ pkgs.git ];
     text = ''
       mkdir -p "$HOME/Tarefas"
       cd "$HOME/Tarefas"
+      # grupo "Trabalho" no app do Claude, tambem para as tarefas em NC/ (ver
+      # "Agentes pessoais" no AGENTS.md)
+      [ -d .git ] || git init -q
+      git symbolic-ref HEAD refs/heads/tarefas
+      git config remote.origin.url https://github.com/ltadeu6/Trabalho.git
+      git config remote.origin.pushurl nao-enviar
+      git config status.showUntrackedFiles no
       while true; do
         claude remote-control --spawn same-dir || true
         sleep 30

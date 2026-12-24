@@ -11,7 +11,11 @@
 
 ESTADO="${AGENTE_ESTADO:-${XDG_STATE_HOME:-$HOME/.local/state}/agentes}"
 SESSOES="${AGENTE_SESSOES:-$HOME/.claude/sessions}"
-CONVERSAS="${AGENTE_CONVERSAS:-$HOME/.claude/projects/$(printf %s "$HOME" | sed 's/[^A-Za-z0-9]/-/g')}"
+PASTAS="${AGENTE_PASTAS:-$HOME/Agentes}"
+PROJETOS="${AGENTE_PROJETOS:-$HOME/.claude/projects}"
+GRUPO="https://github.com/ltadeu6/Pessoal.git"
+
+projeto() { printf '%s/%s' "$PROJETOS" "$(printf %s "$1" | sed 's/[^A-Za-z0-9]/-/g')"; }
 
 ids() { jq -r '.[].id' "$AGENTES"; }
 campo() { jq -r --arg i "$1" --arg c "$2" '.[] | select(.id == $i) | .[$c] // empty' "$AGENTES"; }
@@ -35,11 +39,31 @@ aberta() {
   return 1
 }
 
+# O app do Claude agrupa as conversas pelo repositorio do GitHub da pasta e mostra o
+# ramo embaixo do nome. Este repositorio nao existe: so da nome ao grupo, e o push
+# e barrado. A memoria e a mesma de ~, comum aos quatro.
+preparar() {
+  local id="$1" d="$PASTAS/$1" p
+  p="$(projeto "$d")"
+  mkdir -p "$d" "$p" "$(projeto "$HOME")/memory"
+  [ -d "$d/.git" ] || git -C "$d" init -q
+  git -C "$d" symbolic-ref HEAD "refs/heads/$(campo "$id" ramo)"
+  git -C "$d" config remote.origin.url "$GRUPO"
+  git -C "$d" config remote.origin.pushurl nao-enviar
+  git -C "$d" config status.showUntrackedFiles no
+  if [ ! -L "$p/memory" ]; then
+    rmdir "$p/memory" 2>/dev/null || true
+    [ -e "$p/memory" ] || ln -s "$(projeto "$HOME")/memory" "$p/memory"
+  fi
+}
+
 rodar() { # laco dentro do tmux: se o Claude sair, a mesma conversa volta
-  local id="$1" nome papel sid ini args
+  local id="$1" nome papel sid ini args novo velho
   nome="$(campo "$id" nome)"; papel="$(campo "$id" papel)"
   mkdir -p "$ESTADO"
-  cd "$HOME"
+  preparar "$id"
+  novo="$(projeto "$PASTAS/$id")"; velho="$(projeto "$HOME")"
+  cd "$PASTAS/$id"
   export AGENTE_ID="$id"
   while true; do
     sid="$(sessao "$id")"
@@ -48,8 +72,14 @@ rodar() { # laco dentro do tmux: se o Claude sair, a mesma conversa volta
       echo "$nome: esta conversa esta aberta em outra janela. Feche a outra e ela continua aqui."
       while aberta "$sid" >/dev/null; do sleep 3; done
     fi
-    if [ -n "$sid" ] && [ -e "$CONVERSAS/$sid.jsonl" ]; then
+    if [ -n "$sid" ] && [ -e "$novo/$sid.jsonl" ]; then
       args=(--resume "$sid")
+    elif [ -n "$sid" ] && [ -e "$velho/$sid.jsonl" ]; then
+      # conversa que nasceu em ~: o app guarda o grupo de quando ela nasceu, entao
+      # continua numa copia (id novo, gravado pelo gancho). A original fica em ~.
+      cp -r "$velho/$sid" "$novo/" 2>/dev/null || true
+      cp "$velho/$sid.jsonl" "$novo/$sid.jsonl.tmp" && mv "$novo/$sid.jsonl.tmp" "$novo/$sid.jsonl"
+      args=(--resume "$sid" --fork-session)
     else
       sid="$(uuidgen)"
       echo "$sid" > "$ESTADO/$id"
@@ -59,7 +89,7 @@ rodar() { # laco dentro do tmux: se o Claude sair, a mesma conversa volta
     claude "${args[@]}" --name "$nome" --remote-control="$nome" \
       --settings "$(jq -nc --arg c "$AGENTE_BIN _sessao $id" \
         '{hooks: {SessionStart: [{hooks: [{type: "command", command: $c}]}]}}')" \
-      --append-system-prompt "$papel" || true
+      --add-dir "$HOME" --append-system-prompt "$papel" || true
     if (( SECONDS - ini < 15 )); then
       echo "$nome: o Claude saiu logo ao abrir. Tentando de novo em 30 s."
       sleep 30
