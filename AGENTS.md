@@ -41,6 +41,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `home/noctalia.nix`: barra, notificacoes, menu e dock (Noctalia), servico `noctalia` e wrapper do Soloist; ver "Noctalia".
 - `home/nc-tarefas.nix`: servicos `nc-tarefas` e `claude-rc` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
 - `home/agentes.nix` + `configs/agentes/`: agentes pessoais fixos e comando `agente`; ver "Agentes pessoais".
+- `home/central.nix` + `configs/central/`: servico `central-pc`, usado pelo app Central do PC; ver "Central do celular".
 - `configs/nc-tarefas/`: script do vigia (`nc-tarefa.py`) e instrucoes do agente lancado (`instrucoes-agente.md`).
 - `home/tf2-cfg.nix`: instala no TF2 o mastercomfig (`.vpk` baixados com versao e hash fixos) e os cfgs de `configs/tf2/`; importado por `home/ltadeu6.nix`. Ver "TF2 / cfgs e binds".
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
@@ -793,6 +794,27 @@ Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
 - O Hyprland abre as janelas no workspace 1 com `agente janelas` (so as que faltam).
 - Rebuild nao reinicia os servicos (`X-SwitchMethod = keep-old`), para nao derrubar
   conversa: mudancas valem no proximo boot ou `systemctl --user restart agente-<id>`.
+
+### Central do celular (`central-pc`)
+
+Fontes: `home/central.nix`, `configs/central/central.py`. O app fica em
+`~/Projetos/Android/AcordarPC` (Central do PC, `com.ltadeu6.acordar`).
+
+- Servico de usuario em `http://100.64.0.0:19780`, HTTP dentro do Tailscale. Como o
+  firewall esta desligado, ele escuta so no endereco do Tailscale, recusa cliente fora
+  de `100.64.0.0/10` e exige a senha em toda chamada. Nao troque para `0.0.0.0`.
+- Senha em `~/.config/secrets/central_pc` (nao e agenix), criada no primeiro uso;
+  `central-pc senha` mostra. Para trocar: apague o arquivo e reinicie o servico.
+- `GET /estado` (som e musica), `GET /energia` (motivos para nao desligar),
+  `POST /som`, `/musica`, `/desligar`.
+- Desligar responde 409 com os motivos (agente fora de `idle` em `~/.claude/sessions`,
+  VM aberta em `qemu:///session`) ate o app devolve-los em `ciente`. Nao desliga a VM
+  antes: quem confirma por cima do aviso corta a VM.
+- Ligar nao passa por aqui: e o dongle por MQTT. Nao ha suspender (NVIDIA).
+- Musica: Spotify pelo servico local do plugin spotify-player (porta 19731); o resto,
+  por `playerctl`.
+- Testar sem afetar o servico: `CENTRAL_PORTA`, `CENTRAL_SENHA` e
+  `CENTRAL_DESLIGAR="touch /tmp/x"`.
 
 ### Tarefas do Nextcloud (`nc-tarefas`)
 

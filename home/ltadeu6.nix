@@ -227,7 +227,7 @@ let
 in
 
 {
-  imports = [ ./themes.nix ./noctalia.nix ./tf2-cfg.nix ./nc-tarefas.nix ./agentes.nix ./ow-companion.nix ];
+  imports = [ ./themes.nix ./noctalia.nix ./tf2-cfg.nix ./nc-tarefas.nix ./agentes.nix ./central.nix ./ow-companion.nix ];
 
   home.username = "ltadeu6";
   home.homeDirectory = "/home/ltadeu6";
