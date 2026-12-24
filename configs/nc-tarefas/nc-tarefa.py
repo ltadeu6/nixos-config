@@ -57,6 +57,8 @@ STATE_DIR = os.path.join(os.environ.get("XDG_STATE_HOME", HOME + "/.local/state"
 STATE = os.path.join(STATE_DIR, "estado.json")
 TASKS = os.environ.get("NC_TAREFA_DIR", HOME + "/Tarefas/NC")
 INSTRUCOES = os.environ.get("NC_TAREFA_INSTRUCOES", os.path.join(os.path.dirname(os.path.abspath(__file__)), "instrucoes-agente.md"))
+# explícito porque --resume mantém o modelo antigo da conversa, não o do settings.json
+MODELO = os.environ.get("NC_TAREFA_MODELO", "claude-opus-5-6")
 POLL = int(os.environ.get("NC_TAREFA_POLL", "60"))
 PERGUNTAS = "Claude/Perguntas"
 ARQUIVO_LOCAL = os.environ.get("NC_TAREFA_ARQUIVO", HOME + "/Projetos/Documentos/Nextcloud - arquivo do servidor")
@@ -480,7 +482,7 @@ def escrever_run(meta, cwd, sessao, pedido):
     with open(run, "w") as f:
         f.write(f"""#!/usr/bin/env bash
 cd {shlex.quote(cwd)}
-claude --dangerously-skip-permissions {sessao} --name {shlex.quote(titulo)} \\
+claude --model {MODELO} --dangerously-skip-permissions {sessao} --name {shlex.quote(titulo)} \\
   --remote-control={shlex.quote(titulo)} \\
   --append-system-prompt-file {shlex.quote(tdir + '/.instrucoes-agente.md')} \\
   {shlex.quote(pedido)}
@@ -505,7 +507,7 @@ def _rodar(cmd, timeout=15):
 
 
 def lancar_kitty(titulo, run):
-    cmd = f"[workspace 9 silent] kitty --class nc-tarefa --title {shlex.quote(titulo)} {shlex.quote(run)}"
+    cmd = f"[workspace 5 silent] kitty --class nc-tarefa --title {shlex.quote(titulo)} {shlex.quote(run)}"
     r = _rodar(["hyprctl", "-i", "0", "dispatch", "exec", cmd])
     return r.returncode == 0 and "ok" in r.stdout, (r.stdout + r.stderr).strip()
 
@@ -528,7 +530,7 @@ def lancar(meta):
     titulo = ("NC: " + meta["triagem"].get("titulo", meta["id"]))[:60]
     run = tdir + "/run.sh"
     ok, saida = lancar_kitty(titulo, run)
-    onde = "num kitty no workspace 9"
+    onde = "num kitty no workspace 5"
     if not ok:
         log("kitty/Hyprland indisponível, abrindo no tmux:", saida)
         ok, saida2 = lancar_tmux(meta["id"], run, tdir)

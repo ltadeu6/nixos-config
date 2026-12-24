@@ -1,7 +1,7 @@
 # Tarefas enviadas pelo Nextcloud: o servico vigia os arquivos do usuario no
 # NixOracle por ssh; quando chega algo novo, baixa, faz uma triagem com
 # `claude -p` e, se for tarefa, abre um agente Claude interativo (Remote Control
-# ligado) num kitty no workspace 9, ou numa janela do `tmux -L nc-tarefas` sem
+# ligado) num kitty no workspace 5, ou numa janela do `tmux -L nc-tarefas` sem
 # Hyprland. O servico `claude-rc` deixa um servidor de Remote Control sempre de pe
 # em ~/Tarefas. Detalhes no AGENTS.md ("Tarefas do Nextcloud").
 { pkgs, ... }:

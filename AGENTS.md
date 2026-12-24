@@ -779,7 +779,7 @@ Fontes: `home/nc-tarefas.nix`, `configs/nc-tarefas/nc-tarefa.py`,
 - Cada lote vira `~/Tarefas/NC/<data>_<hora>-<nome>/` (`entrada/`, `MANIFESTO.md`,
   `TAREFA.md`, `run.sh`, `tarefa.json`). Triagem com `claude -p` (sonnet, so
   leitura): `tarefa`/`duvida` abre `claude --dangerously-skip-permissions
-  --remote-control` num kitty no workspace 9 (`hyprctl -i 0 dispatch exec`);
+  --remote-control` num kitty no workspace 5 (`hyprctl -i 0 dispatch exec`);
   `nao` so notifica.
 - Sem Hyprland (2026-12-20): se o `hyprctl` falhar, nao existir ou passar de 15 s,
   o `run.sh` abre numa janela do `tmux -L nc-tarefas` (sessao `nc`, janela com o id
