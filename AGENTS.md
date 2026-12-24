@@ -1132,6 +1132,10 @@ tem `Host git.tadix.dev User git`, corrigir para `User forgejo`.
 **Restic backup diario** → Oracle Object Storage (`bucket-20260526-1825`, regiao `sa-vinhedo-1`).
 Itens salvos: dados do Nextcloud, repositorios do Forgejo, notebooks, dump PostgreSQL do Nextcloud.
 Retencao: 7 diarios, 4 semanais, 3 mensais.
+Fora do backup: `/var/lib/forgejo/data/repo-archive` (cache de zips). A cota do Object Storage
+e ~20 GB; com ela cheia o restic nao grava nem o lock, e o `forget --prune` (que so roda depois
+do backup) tambem nao roda: e preciso abrir espaco por fora. Ver com
+`systemctl status restic-backups-vps` e `restic-vps snapshots --no-lock`.
 Secrets de acesso: `/etc/restic-secrets/password` e `/etc/restic-secrets/s3-env` (nao sao agenix; provisionados manualmente no VPS).
 
 **Mosquitto:** existe para o ESP32 de Wake-on-LAN de casa, que nao roda Tailscale, por isso o broker fica exposto na internet.

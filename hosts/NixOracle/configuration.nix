@@ -82,6 +82,9 @@ in {
       "/home/${username}/notebooks"
       "/var/backup"
     ];
+    # zips que o Forgejo gera na hora e recria quando alguem pede; em 11/2026 os robos
+    # encheram a pasta (18 GB), o backup estourou a cota da Oracle e parou por 6 semanas
+    exclude = [ "/var/lib/forgejo/data/repo-archive" ];
     backupPrepareCommand = ''
       ${pkgs.util-linux}/bin/runuser -u postgres -- \
         ${config.services.postgresql.package}/bin/pg_dump nextcloud \
