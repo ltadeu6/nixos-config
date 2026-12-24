@@ -40,6 +40,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `pkgs/`: pacotes locais chamados via `callPackage` (hoje so `sysex-controls.nix`).
 - `home/noctalia.nix`: barra, notificacoes, menu e dock (Noctalia), servico `noctalia` e wrapper do Soloist; ver "Noctalia".
 - `home/nc-tarefas.nix`: servicos `nc-tarefas` e `claude-rc` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
+- `home/agentes.nix` + `configs/agentes/`: agentes pessoais fixos e comando `agente`; ver "Agentes pessoais".
 - `configs/nc-tarefas/`: script do vigia (`nc-tarefa.py`) e instrucoes do agente lancado (`instrucoes-agente.md`).
 - `home/tf2-cfg.nix`: instala no TF2 o mastercomfig (`.vpk` baixados com versao e hash fixos) e os cfgs de `configs/tf2/`; importado por `home/ltadeu6.nix`. Ver "TF2 / cfgs e binds".
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
@@ -776,6 +777,22 @@ Cuidados:
 - Nao faca backup bruto de `~/.local/share/Steam/steamapps`; prefira Ludusavi e excecoes pontuais para jogos nao detectados.
 - Nao use `--wine-prefix ~/Games/none` em uma varredura geral do Ludusavi sem nomes de jogos; isso gera muitos falsos positivos por causa dos arquivos de registro do prefix.
 - Se adicionar jogos novos ao Lutris usando o mesmo prefix `~/Games/none`, eles entram automaticamente no snapshot local do Lutris, mesmo que o Ludusavi nao conheca o jogo.
+
+### Agentes pessoais (`agente`)
+
+Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
+
+- Quatro conversas fixas do Claude: `pc`, `apps`, `jogos`, `assistente`. O usuario
+  escolhe com quem falar (menu `agente`, `agente pc`, ou o app do Claude, onde
+  aparecem como `Pessoal · ...`). As tarefas do trabalho seguem no `nc-tarefas`.
+- Cada uma roda num servico `agente-<id>`, em `tmux -L agente-<id>`, sem prefixo nem
+  barra. Fechar a janela nao encerra; se o Claude sair, a mesma conversa reabre.
+- Id da conversa em `~/.local/state/agentes/<id>`. O `/clear` troca o id: um gancho
+  SessionStart grava o novo. Para apontar para outra conversa de `~`, edite o arquivo
+  e reinicie o servico. Se ela ja estiver aberta em outra janela, o servico espera.
+- O Hyprland abre as janelas no workspace 1 com `agente janelas` (so as que faltam).
+- Rebuild nao reinicia os servicos (`X-SwitchMethod = keep-old`), para nao derrubar
+  conversa: mudancas valem no proximo boot ou `systemctl --user restart agente-<id>`.
 
 ### Tarefas do Nextcloud (`nc-tarefas`)
 
