@@ -790,11 +790,13 @@ Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
   barra. Fechar a janela nao encerra; se o Claude sair, a mesma conversa reabre.
 - Grupos no app do Claude (2026-12-24): o app agrupa pelo repositorio do GitHub da pasta
   e mostra o ramo embaixo do nome. Por isso cada agente roda em `~/Agentes/<id>`, um git
-  vazio com origem `ltadeu6/Pessoal` (nao existe no GitHub; push barrado). As tarefas NC e
+  vazio com origem `ltadeu6/Pessoal` (nao existe no GitHub). O push e barrado por gancho
+  `pre-push`: com `remote.origin.pushurl` definido o app nao agrupa. As tarefas NC e
   o `claude-rc` ficam no git de `~/Tarefas`, com origem `ltadeu6/Trabalho`. O Claude pergunta
   "Trust this folder?" uma vez por repositorio git: nao crie um git por tarefa, senao cada
   uma trava nessa pergunta. O grupo e fixado quando a conversa nasce: para
-  mudar uma antiga, so com copia (`--fork-session`), que vira outra entrada no app.
+  mudar uma antiga, so com copia, que vira outra entrada no app:
+  `touch ~/.local/state/agentes/<id>.copiar` e reiniciar o servico.
   A `memory` dos quatro e um link para a de `~`. Nao apague `~/Agentes`.
 - Id da conversa em `~/.local/state/agentes/<id>`. O `/clear` troca o id: um gancho
   SessionStart grava o novo. Para apontar para outra conversa de `~`, edite o arquivo

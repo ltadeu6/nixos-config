@@ -40,8 +40,8 @@ aberta() {
 }
 
 # O app do Claude agrupa as conversas pelo repositorio do GitHub da pasta e mostra o
-# ramo embaixo do nome. Este repositorio nao existe: so da nome ao grupo, e o push
-# e barrado. A memoria e a mesma de ~, comum aos quatro.
+# ramo embaixo do nome. Este repositorio nao existe: so da nome ao grupo. O push e
+# barrado por gancho; com remote.origin.pushurl o app nao agrupa (testado). A memoria e a mesma de ~, comum aos quatro.
 preparar() {
   local id="$1" d="$PASTAS/$1" p
   p="$(projeto "$d")"
@@ -49,7 +49,10 @@ preparar() {
   [ -d "$d/.git" ] || git -C "$d" init -q
   git -C "$d" symbolic-ref HEAD "refs/heads/$(campo "$id" ramo)"
   git -C "$d" config remote.origin.url "$GRUPO"
-  git -C "$d" config remote.origin.pushurl nao-enviar
+  git -C "$d" config --unset-all remote.origin.pushurl || true
+  mkdir -p "$d/.git/hooks"
+  printf '#!/bin/sh\necho "repositorio so de agrupamento: nada a enviar" >&2\nexit 1\n' > "$d/.git/hooks/pre-push"
+  chmod +x "$d/.git/hooks/pre-push"
   git -C "$d" config status.showUntrackedFiles no
   if [ ! -L "$p/memory" ]; then
     rmdir "$p/memory" 2>/dev/null || true
@@ -74,6 +77,11 @@ rodar() { # laco dentro do tmux: se o Claude sair, a mesma conversa volta
     fi
     if [ -n "$sid" ] && [ -e "$novo/$sid.jsonl" ]; then
       args=(--resume "$sid")
+      # `touch ~/.local/state/agentes/<id>.copiar`: reabre como copia, entrada nova no app
+      if [ -e "$ESTADO/$id.copiar" ]; then
+        rm "$ESTADO/$id.copiar"
+        args+=(--fork-session)
+      fi
     elif [ -n "$sid" ] && [ -e "$velho/$sid.jsonl" ]; then
       # conversa que nasceu em ~: o app guarda o grupo de quando ela nasceu, entao
       # continua numa copia (id novo, gravado pelo gancho). A original fica em ~.

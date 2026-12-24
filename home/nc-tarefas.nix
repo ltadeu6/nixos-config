@@ -31,7 +31,11 @@ let
       [ -d .git ] || git init -q
       git symbolic-ref HEAD refs/heads/tarefas
       git config remote.origin.url https://github.com/ltadeu6/Trabalho.git
-      git config remote.origin.pushurl nao-enviar
+      # push barrado por gancho: com remote.origin.pushurl o app nao agrupa
+      git config --unset-all remote.origin.pushurl || true
+      mkdir -p .git/hooks
+      printf '#!/bin/sh\necho "repositorio so de agrupamento: nada a enviar" >&2\nexit 1\n' > .git/hooks/pre-push
+      chmod +x .git/hooks/pre-push
       git config status.showUntrackedFiles no
       while true; do
         claude remote-control --spawn same-dir || true
