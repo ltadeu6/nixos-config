@@ -466,7 +466,8 @@ in
     unzip
     unstable.codex
     opencodeWithLibstdcxx
-    unstable.claude-code
+    # Release mais nova que o nixpkgs-unstable (atualizar: baixar manifest.zst.json de downloads.claude.ai/claude-code-releases/<versão>/)
+    (unstable.claude-code.override { manifest = lib.importJSON ../pkgs/claude-code-manifest.json; })
     zip
     file-roller
     clang-tools
