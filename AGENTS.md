@@ -45,7 +45,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
 - `configs/tf2/comfig-custom/`: preset e lista de addons do mastercomfig.
 - `configs/hypr/`: fontes de verdade do Hyprland e asset do wallpaper.
-- `configs/noctalia/`: config, paletas, patch e plugins locais do Noctalia.
+- `configs/noctalia/`: config, paletas e plugins locais do Noctalia.
 - `configs/zen/temas-web/`: gera no build o CSS do YouTube e do WhatsApp no Zen (copia MIT do noctalia-webapp-theme + `gerar.js`); usado por `home/themes.nix`.
 - `configs/waybar/`: configs e scripts do Waybar (desligada; `air_control.py` ainda e usado pelo Noctalia).
 - `configs/doom/`: configuracao do Doom Emacs versionada no repo.
@@ -477,7 +477,7 @@ Substitui a waybar, o dunst e o wofi como launcher (2026-12). Fontes:
 `home/noctalia.nix` e `configs/noctalia/`.
 
 - `config.toml` e `plugins-locais/` sao links para o checkout: editar e rodar
-  `noctalia msg config-reload`, sem rebuild. Paletas e patch exigem rebuild.
+  `noctalia msg config-reload`, sem rebuild. Paletas exigem rebuild.
 - Roda como servico de usuario `noctalia`, iniciado pelo `exec-once` do Hyprland.
 - O plugin `spotify-player` toca pelo Soloist, binario fora do store em
   `~/.local/share/soloist/` que vence em 90 dias (atualizar: ver

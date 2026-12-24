@@ -9,9 +9,6 @@ let
   link = path: config.lib.file.mkOutOfStoreSymlink "${repo}/${path}";
 
   noctalia = pkgs.unstable.noctalia.overrideAttrs (o: {
-    patches = (o.patches or [ ]) ++ [
-      ../configs/noctalia/patches/grupo-centralizado.patch
-    ];
     # aviso rapido (OSD) mais largo, sem aumentar a letra
     postPatch = (o.postPatch or "") + ''
       substituteInPlace src/shell/osd/osd_overlay.cpp \
