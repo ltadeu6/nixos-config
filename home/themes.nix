@@ -27,10 +27,27 @@ let
   # o Omarchy os numera, entao o primeiro e o default do tema.
   # `dracula` nao tem os do Omarchy: fica com o do usuario, um so.
   wallpapersFor = name:
-    wallpapers.${name} or [{
-      name = "nixos.png";
-      file = ../configs/hypr/nixos.png;
-    }];
+    let
+      base = wallpapers.${name} or [{
+        name = "nixos.png";
+        file = ../configs/hypr/nixos.png;
+      }];
+    in lib.sort (x: y: x.name < y.name) (builtins.filter
+      (w: !(builtins.elem w.name (wallpapersFora.${name} or [ ]))) base
+      ++ (meusWallpapers.${name} or [ ]));
+
+  # Wallpapers proprios (wallhaven), somados aos do Omarchy.
+  meusWallpapers = lib.mapAttrs (_: map (name: {
+    inherit name;
+    file = ../configs/wallpapers + "/${name}";
+  })) {
+    "osaka-jade" =
+      [ "cidade-ciano.jpg" "cidade-pixel.png" "samambaias.jpg" "toquio-noite.jpg" ];
+    "tokyo-night" = [ "cidade-azul.jpg" "toquio-anoitecer.jpg" ];
+  };
+
+  # Fora da lista: artefatos visiveis de IA.
+  wallpapersFora."osaka-jade" = [ "1-glowing-city.webp" ];
 
   # `dracula` nao tem preview upstream: usa o proprio wallpaper como
   # miniatura. Menos informativo que o mock de UI do Omarchy, mas evita
@@ -704,6 +721,7 @@ let
         (spotifyPlayerTheme p);
       "starship.toml" =
         pkgs.writeText "${name}-starship.toml" (starshipConfig p);
+      "noctalia.json" = ../configs/noctalia/palettes + "/${name}.json";
       "gtk4.css" = pkgs.writeText "${name}-gtk4.css" (gtk4Css p);
       "fish-colors.fish" =
         pkgs.writeText "${name}-fish-colors.fish" (fishColors p r);
@@ -922,6 +940,7 @@ let
       # Reloads: cada app tem seu proprio mecanismo e nenhum precisa reiniciar.
       # O `|| true` e proposital -- app fechado nao e erro de troca de tema.
       pkill -SIGUSR2 waybar || true   # waybar: recarrega CSS
+      noctalia msg config-reload >/dev/null 2>&1 || true
       pkill -SIGUSR1 kitty  || true   # kitty: recarrega kitty.conf
       # fish: mudar uma variavel universal avisa todas as sessoes abertas, e o
       # handler em conf.d/theme.fish recarrega as cores do tema atual.

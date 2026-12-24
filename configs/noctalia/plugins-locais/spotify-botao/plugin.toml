@@ -1,0 +1,15 @@
+id = "ltadeu6/spotify-botao"
+name = "Botao do Spotify"
+version = "1.0.0"
+plugin_api = 28
+author = "ltadeu6"
+license = "MIT"
+icon = "brand-spotify"
+description = "Abre o Spotify; so aparece quando nao ha musica (capa + media ocultos)."
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [widget.actions]
+  left = "panel-toggle jeffubitsa/spotify-player:player"

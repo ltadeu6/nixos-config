@@ -1,0 +1,186 @@
+# Editado aqui no repo; ~/.config/noctalia/config.toml e um link para este arquivo.
+# Depois de mudar: noctalia msg config-reload
+[shell]
+# apps abertos pelo menu/dock ficam fora do servico da barra; senao reiniciar a
+# barra fecha todos
+launch_apps_as_systemd_services = true
+clipboard_enabled = false
+clipboard_keep_from_closed_apps = false
+font_family = "GohuFont 14 Nerd Font Mono"
+offline_mode = false
+[theme]
+mode = "dark"
+source = "custom"
+custom_palette = "atual" # link para o tema ativo (home/themes.nix)
+[theme.templates]
+builtin_ids = ["luciole"]
+[wallpaper]
+enabled = false
+[bar.main]
+position = "top"
+thickness = 48
+capsule_thickness = 1.0
+scale = 1.35
+font_scale = 1.1
+background_opacity = 0.0
+shadow = false
+margin_ends = 20
+margin_edge = 10
+capsule = true
+capsule_fill = "surface"
+capsule_radius = 8.0
+capsule_border = "outline_variant"
+start = ["workspaces", "audio_visualizer"]
+center = ["ar", "clock", "notifications"]
+end = ["spotify", "capa", "media", "tray", "celular", "claude", "som", "sysmon", "session"]
+[dock]
+enabled = true
+position = "left"
+magnification = true
+magnification_scale = 1.45
+auto_hide = true
+reserve_space = false
+[shell.panel]
+transparency_mode = "solid"
+control_center_placement = "floating"
+wallpaper_placement = "floating"
+session_placement = "floating"
+open_near_click_control_center = true
+open_near_click_session = true
+
+[shell.launcher]
+app_grid = true
+search_position = "top"
+default_view = "all"
+pinned = ["zen", "kryoto-desktop", "Team Fortress 2"]
+
+[accessibility]
+ui_scale = 1.25
+[widget.workspaces]
+style = "regular"
+scale = 1.6
+pill_scale = 0.8
+active_pill_size = 1.9
+inactive_pill_size = 1.15
+focused_color = "#F7E8B2"
+occupied_color = "primary"
+empty_color = "surface"
+label_source = "name"
+max_label_chars = 2
+show_labels = true
+hide_when_empty = false
+capsule_radius = 8.0
+urgent_color = "error"
+
+[widget.clock]
+anchor = true
+format = "{:%d/%m/%Y - %H:%M}"
+
+[widget.media]
+max_length = 460
+hide_album_art = true
+title_scroll = "on_hover"
+hide_when_no_media = true
+[brightness]
+enable_ddcutil = true
+
+[widget.audio_visualizer]
+width = 240
+bands = 48
+color_1 = "primary"
+color_2 = "secondary"
+[widget.celular]
+type = "icefish/phone-connect:bar"
+
+[plugins]
+auto_update = "official"
+
+# so aparece sem musica; com musica, o botao do meio em capa/media abre a janela
+[widget.spotify]
+type = "ltadeu6/spotify-botao:bar"
+[widget.media.actions]
+middle = "panel-toggle jeffubitsa/spotify-player:player"
+[widget.capa.actions]
+middle = "panel-toggle jeffubitsa/spotify-player:player"
+
+[widget.claude]
+type = "lfdominguez/claude-sessions:bar"
+
+[widget.tray]
+hidden = ["kryoto-desktop"]
+
+[widget.capa]
+type = "media"
+album_art_only = true
+art_size = 34
+capsule_radius = 40.0
+capsule_padding = 0.0
+hide_when_no_media = true
+
+[shell.mpris]
+blacklist = ["firefox", "zen"]
+
+[plugin_settings."icefish/phone-connect"]
+panel_placement = "widget"
+[plugin_settings."lfdominguez/claude-sessions"]
+notify_waiting = true
+notify_finished = false
+bar_style = "counts"
+panel_placement = "floating"
+
+# sem suspender: a GPU volta corrompida e derruba o Hyprland (23/12)
+[[shell.session.actions]]
+action = "lock"
+[[shell.session.actions]]
+action = "logout"
+[[shell.session.actions]]
+action = "reboot"
+[[shell.session.actions]]
+action = "shutdown"
+
+[control_center]
+width = 1000
+hidden_tabs = ["network", "bluetooth", "power"]
+
+[[control_center.shortcuts]]
+type = "audio"
+
+[[control_center.shortcuts]]
+type = "nightlight"
+
+[[control_center.shortcuts]]
+type = "weather"
+
+[[control_center.shortcuts]]
+type = "ltadeu6/print:regiao"
+
+[weather]
+enabled = true
+unit = "celsius"
+
+# Toledo, Paraná
+[location]
+auto_locate = false
+address = "Toledo, Paraná, Brasil"
+
+[widget.ar]
+type = "ltadeu6/ar:bar"
+
+[widget.notifications]
+hide_when_no_unread = true
+
+[widget.clock.actions]
+left = "panel-toggle control-center"
+
+[widget.som]
+type = "ltadeu6/som:bar"
+
+# client_id: app proprio em developer.spotify.com/dashboard, com o retorno
+# http://127.0.0.1:19731/auth/callback. O som sai pelo Soloist
+# (~/.local/bin/soloist, oficial; cada versao vence em 90 dias). O spotifyd nao
+# serve: o Spotify recusa a chave de audio ("audio key 0 1").
+[plugin_settings."jeffubitsa/spotify-player"]
+backend_mode = "webapi"
+client_id = "0c556d157eb34dbab88f30aed5dbb69a"
+playback_engine = "soloist"
+soloist_name = "Noctalia"

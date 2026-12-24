@@ -1056,6 +1056,8 @@ in {
   services.pulseaudio.enable = false;
   hardware.bluetooth.enable = true;
   hardware.uinput.enable = true;
+  # Brilho do monitor externo via DDC/CI (ddcutil).
+  hardware.i2c.enable = true;
 
   security.rtkit.enable = true;
 
@@ -1383,6 +1385,7 @@ in {
       "wheel"
       "storage"
       "uinput"
+      "i2c"
     ];
     shell = pkgs.fish;
     # Servicos de usuario (nc-tarefas, claude-rc) sobem no boot sem login.
@@ -1569,10 +1572,10 @@ in {
     protonup-qt
     protontricks
     hyprcursor
-    dunst
     libnotify
     pulseaudio
     nautilus
+    unstable.luciole
     eog
     gnome-calculator
     qt6Packages.qtwayland
@@ -1667,7 +1670,15 @@ in {
   xdg.portal = {
     enable = true;
     wlr.enable = true;
-    extraPortals = [ pkgs.xdg-desktop-portal-gtk ];
+    extraPortals = [
+      pkgs.xdg-desktop-portal-gtk
+      pkgs.unstable.luciole
+    ];
+    # Janelas de Abrir/Salvar pelo Luciole (segue a paleta do Noctalia).
+    config.hyprland = {
+      default = [ "hyprland" "gtk" ];
+      "org.freedesktop.impl.portal.FileChooser" = [ "luciole" "gtk" ];
+    };
   };
   #   # wlr.enable = true;
   #   # config.common.default = [ "gtk" ];

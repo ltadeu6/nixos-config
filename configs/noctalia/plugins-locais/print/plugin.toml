@@ -1,0 +1,12 @@
+id = "ltadeu6/print"
+name = "Print no menu"
+version = "1.0.0"
+plugin_api = 9
+author = "ltadeu6"
+license = "MIT"
+icon = "screenshot"
+description = "Botao da central de controle que tira print."
+
+[[shortcut]]
+id = "regiao"
+entry = "regiao.luau"

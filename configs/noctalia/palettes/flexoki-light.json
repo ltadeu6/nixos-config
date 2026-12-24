@@ -1,0 +1,94 @@
+{
+ "dark": {
+  "mPrimary": "#205EA6",
+  "mOnPrimary": "#FFFCF0",
+  "mSecondary": "#3AA99F",
+  "mOnSecondary": "#FFFCF0",
+  "mTertiary": "#CE5D97",
+  "mOnTertiary": "#FFFCF0",
+  "mError": "#D14D41",
+  "mOnError": "#FFFCF0",
+  "mSurface": "#FFFCF0",
+  "mOnSurface": "#100F0F",
+  "mSurfaceVariant": "#E6E4D9",
+  "mOnSurfaceVariant": "#878580",
+  "mOutline": "#B7B5AC",
+  "mShadow": "#e5e2d8",
+  "mHover": "#CECDC3",
+  "mOnHover": "#100F0F",
+  "terminal": {
+   "background": "#FFFCF0",
+   "foreground": "#100F0F",
+   "cursor": "#100F0F",
+   "cursorText": "#FFFCF0",
+   "selectionBg": "#CECDC3",
+   "selectionFg": "#100F0F",
+   "normal": {
+    "red": "#D14D41",
+    "green": "#879A39",
+    "yellow": "#D0A215",
+    "blue": "#205EA6",
+    "magenta": "#CE5D97",
+    "cyan": "#3AA99F",
+    "black": "#FFFCF0",
+    "white": "#100F0F"
+   },
+   "bright": {
+    "red": "#D14D41",
+    "green": "#879A39",
+    "yellow": "#D0A215",
+    "blue": "#4385BE",
+    "magenta": "#CE5D97",
+    "cyan": "#3AA99F",
+    "black": "#B7B5AC",
+    "white": "#100F0F"
+   }
+  }
+ },
+ "light": {
+  "mPrimary": "#205EA6",
+  "mOnPrimary": "#FFFCF0",
+  "mSecondary": "#3AA99F",
+  "mOnSecondary": "#FFFCF0",
+  "mTertiary": "#CE5D97",
+  "mOnTertiary": "#FFFCF0",
+  "mError": "#D14D41",
+  "mOnError": "#FFFCF0",
+  "mSurface": "#FFFCF0",
+  "mOnSurface": "#100F0F",
+  "mSurfaceVariant": "#E6E4D9",
+  "mOnSurfaceVariant": "#878580",
+  "mOutline": "#B7B5AC",
+  "mShadow": "#e5e2d8",
+  "mHover": "#CECDC3",
+  "mOnHover": "#100F0F",
+  "terminal": {
+   "background": "#FFFCF0",
+   "foreground": "#100F0F",
+   "cursor": "#100F0F",
+   "cursorText": "#FFFCF0",
+   "selectionBg": "#CECDC3",
+   "selectionFg": "#100F0F",
+   "normal": {
+    "red": "#D14D41",
+    "green": "#879A39",
+    "yellow": "#D0A215",
+    "blue": "#205EA6",
+    "magenta": "#CE5D97",
+    "cyan": "#3AA99F",
+    "black": "#FFFCF0",
+    "white": "#100F0F"
+   },
+   "bright": {
+    "red": "#D14D41",
+    "green": "#879A39",
+    "yellow": "#D0A215",
+    "blue": "#4385BE",
+    "magenta": "#CE5D97",
+    "cyan": "#3AA99F",
+    "black": "#B7B5AC",
+    "white": "#100F0F"
+   }
+  }
+ }
+}

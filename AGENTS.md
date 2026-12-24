@@ -38,13 +38,16 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `home/wallpapers.nix`: **gerado** -- os 92 backgrounds dos 22 temas do Omarchy, baixados e verificados pelo Nix (~52 MB, nao versionados). Nao edite a mao.
 - `home/previews.nix`: **gerado** -- o `preview.png` de cada tema, usado como miniatura no seletor visual. Nao edite a mao.
 - `pkgs/`: pacotes locais chamados via `callPackage` (hoje so `sysex-controls.nix`).
+- `home/noctalia.nix`: barra, notificacoes, menu e dock (Noctalia), servico `noctalia` e wrapper do Soloist; ver "Noctalia".
 - `home/nc-tarefas.nix`: servicos `nc-tarefas` e `claude-rc` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
 - `configs/nc-tarefas/`: script do vigia (`nc-tarefa.py`) e instrucoes do agente lancado (`instrucoes-agente.md`).
 - `home/tf2-cfg.nix`: instala no TF2 o mastercomfig (`.vpk` baixados com versao e hash fixos) e os cfgs de `configs/tf2/`; importado por `home/ltadeu6.nix`. Ver "TF2 / cfgs e binds".
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
 - `configs/tf2/comfig-custom/`: preset e lista de addons do mastercomfig.
 - `configs/hypr/`: fontes de verdade do Hyprland e asset do wallpaper.
-- `configs/waybar/`: configs e scripts do Waybar.
+- `configs/noctalia/`: config, paletas, patch e plugins locais do Noctalia.
+- `configs/zen/temas-web/`: gera no build o CSS do YouTube e do WhatsApp no Zen (copia MIT do noctalia-webapp-theme + `gerar.js`); usado por `home/themes.nix`.
+- `configs/waybar/`: configs e scripts do Waybar (desligada; `air_control.py` ainda e usado pelo Noctalia).
 - `configs/doom/`: configuracao do Doom Emacs versionada no repo.
 - `configs/home-assistant/`: scripts auxiliares consumidos por servicos do host para alimentar o Home Assistant.
   - `configs/home-assistant/codex_status.py`: exportador do status web do Codex/ChatGPT para o Home Assistant, com fallback para logs locais.
@@ -422,20 +425,20 @@ Comportamentos importantes:
   - LG ultrawide em alta taxa de refresh
   - monitor lateral `STD Computer Inc LED`
 - Autostart:
-  - `waybar`, como servico de usuario `waybar.service` (definido em
-    `home/ltadeu6.nix`, `Restart=on-failure`): o `exec-once` importa
+  - `noctalia`, como servico de usuario `noctalia.service` (`home/noctalia.nix`,
+    `Restart=on-failure`): o `exec-once` importa
     `WAYLAND_DISPLAY`/`DISPLAY`/`HYPRLAND_INSTANCE_SIGNATURE`/`XDG_CURRENT_DESKTOP`
-    para o systemd do usuario e da `systemctl --user restart waybar.service`.
+    para o systemd do usuario e da `systemctl --user restart noctalia.service`.
     O servico nao tem `Install`: o `graphical-session.target` nao e ativado
     nesta sessao, entao quem inicia e o Hyprland.
   - `apply-wallpaper` (gera o config do hyprpaper e o inicia)
-  - `dbus-launch kdeconnect-indicator`
+  - `kdeconnectd` (sem o icone de bandeja; o Noctalia mostra o celular)
   - shell snippet que usa `hyprctl`, `jq` e `xrandr` para forcar monitor primario
 - `antimicrox` e o perfil `/etc/antimicrox/controller-mouse.amgp` continuam instalados, mas nao iniciam automaticamente porque o perfil pode prender o cursor no centro da tela.
 - Launcher:
-  - usa `wofi --show drun`
-- Gerenciador de arquivos: `$mainMod, N` abre o Nautilus (cores do tema via
-  `gtk4.css`); `$mainMod SHIFT, N` abre o `yazi` num kitty (`programs.yazi`
+  - usa `noctalia msg panel-toggle launcher`
+- Gerenciador de arquivos: `$mainMod, N` abre o Luciole (segue a paleta do
+  Noctalia; tambem e o seletor de arquivos do portal); `$mainMod SHIFT, N` abre o `yazi` num kitty (`programs.yazi`
   em `home/ltadeu6.nix`; integracao de shell do modulo desligada porque exige
   `programs.fish` do HM). O comando `y` (`~/.config/fish/functions/y.fish`)
   abre o yazi e entra no diretorio ao sair.
@@ -444,7 +447,7 @@ Comportamentos importantes:
   - tela inteira via `grim`
   - janela ativa via script gerado pelo Home Manager
 - Workspaces:
-  - workspaces `1..9` no monitor ultrawide
+  - workspaces `1..9` no monitor ultrawide; `1..5` persistentes, o `5` e dos agentes do `nc-tarefas`
   - workspace `10` no monitor lateral
 - Regras especiais:
   - Steam e jogos Proton na workspace 4
@@ -454,7 +457,7 @@ Comportamentos importantes:
 
 Cuidados:
 
-- O autostart assume disponibilidade de `dbus-launch`, `kdeconnect-indicator`, `hyprctl`, `jq` e `xrandr`.
+- O autostart assume disponibilidade de `kdeconnectd`, `hyprctl`, `jq` e `xrandr`.
 - Se alterar nomes/descricoes de monitor, ajuste tanto os `monitor = ...` quanto o snippet que detecta a saida primaria.
 
 ### Hyprpaper
@@ -468,7 +471,20 @@ Cuidados:
   (extensao obrigatoria, webp no wofi, ausencia de IPC, `setsid --fork`).
 - Para trocar o wallpaper do `dracula`, substitua `configs/hypr/nixos.png`.
 
-### Waybar
+### Noctalia
+
+Substitui a waybar, o dunst e o wofi como launcher (2026-12). Fontes:
+`home/noctalia.nix` e `configs/noctalia/`.
+
+- `config.toml` e `plugins-locais/` sao links para o checkout: editar e rodar
+  `noctalia msg config-reload`, sem rebuild. Paletas e patch exigem rebuild.
+- Roda como servico de usuario `noctalia`, iniciado pelo `exec-once` do Hyprland.
+- O plugin `spotify-player` toca pelo Soloist, binario fora do store em
+  `~/.local/share/soloist/` que vence em 90 dias (atualizar: ver
+  `home/noctalia.nix`). A chave de API dele fica fora do repo.
+- Para voltar a waybar: ver o cabecalho de `home/noctalia.nix`.
+
+### Waybar (desligada)
 
 Arquivos principais:
 
@@ -948,7 +964,7 @@ Itens que um agente deve verificar antes de mexer:
 
 - `hyprlock` e chamado pelo Waybar, mas nao aparece explicitamente perto do modulo que o consome.
 - `xrandr` e chamado por `configs/hypr/hyprland.conf`; confirme disponibilidade antes de trocar esse fluxo.
-- `dbus-launch` e `kdeconnect-indicator` sao usados no autostart do Hyprland.
+- `kdeconnectd` e usado no autostart do Hyprland.
 - `bluetoothctl` e usado por Waybar.
 - `playerctl` e usado tanto no Hyprland quanto no Waybar.
 - `pactl` e necessario para `configs/waybar/switch_sink.sh`.

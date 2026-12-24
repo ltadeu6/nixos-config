@@ -1,0 +1,15 @@
+id = "ltadeu6/ar"
+name = "Ar-condicionado"
+version = "1.0.0"
+plugin_api = 28
+author = "ltadeu6"
+license = "MIT"
+icon = "snowflake"
+description = "Controle do ar via air_control.py (Home Assistant)."
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [widget.actions]
+  middle = "none"

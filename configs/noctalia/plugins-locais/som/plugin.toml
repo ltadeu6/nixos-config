@@ -1,0 +1,16 @@
+id = "ltadeu6/som"
+name = "Volume com saida"
+version = "1.0.0"
+plugin_api = 28
+author = "ltadeu6"
+license = "MIT"
+icon = "headphones"
+description = "Volume com icone de fone ou monitor; o botao do meio troca a saida."
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [widget.actions]
+  left = "panel-toggle control-center audio"
+  middle = "none"

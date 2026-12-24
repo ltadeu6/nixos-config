@@ -227,7 +227,7 @@ let
 in
 
 {
-  imports = [ ./themes.nix ./tf2-cfg.nix ./nc-tarefas.nix ./ow-companion.nix ];
+  imports = [ ./themes.nix ./noctalia.nix ./tf2-cfg.nix ./nc-tarefas.nix ./ow-companion.nix ];
 
   home.username = "ltadeu6";
   home.homeDirectory = "/home/ltadeu6";
@@ -277,8 +277,9 @@ in
     '';
   };
 
+  # Desligado: quem mostra as notificacoes e o Noctalia (home/noctalia.nix).
   services.dunst = {
-    enable = true;
+    enable = false;
     settings = {
       global = {
         monitor = 0;
@@ -366,6 +367,8 @@ in
   xdg.mimeApps = {
     enable = true;
     defaultApplications = {
+      # sem isto o VS Code fica com as pastas (ex.: arquivos do Pixel)
+      "inode/directory" = [ "dev.noctalia.luciole.desktop" ];
       "x-scheme-handler/discord-402572971681644545" = [ "discord-402572971681644545.desktop" ];
       "application/pdf" = [ "org.gnome.Evince.desktop" ];
       "x-scheme-handler/http" = [ "zen.desktop" ];
@@ -416,6 +419,7 @@ in
     music = "$HOME/Músicas";
     pictures = "$HOME/Imagens";
     videos = "$HOME/Vídeos";
+    projects = "$HOME/Projetos";
   };
 
   home.sessionVariables = {
@@ -434,6 +438,7 @@ in
     waybar
     hyprpaper
     sshfs
+    zenity # seletor de arquivos do plugin phone-connect (Noctalia)
     pass
     papirus-icon-theme
     trash-cli
@@ -487,7 +492,7 @@ in
     libgccjit
     pavucontrol
     playerctl
-    mpv
+    (mpv.override { scripts = [ mpvScripts.mpris ]; }) # MPRIS: aparece na barra
     tenacity
     gnome-connections
     jsbeautifier
@@ -514,6 +519,8 @@ in
     soundfont-fluid
     alsa-utils
     spotify-player
+    unstable.yt-dlp # o do 26.05 nao resolve mais o player do YouTube
+    ddcutil # brilho do monitor externo
   ];
 
   home.file = {
