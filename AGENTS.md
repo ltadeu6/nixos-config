@@ -808,7 +808,7 @@ Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
 ### Central do celular (`central-pc`)
 
 Fontes: `home/central.nix`, `configs/central/` (`central.py` som, musica e energia;
-`compartilhar.py`; `terminal.py` e `tmux.conf`). O app fica em
+`compartilhar.py`; `caixa.py` PC -> celular; `terminal.py` e `tmux.conf`). O app fica em
 `~/Projetos/Android/AcordarPC` (Central do PC, `com.ltadeu6.acordar`).
 
 - Servico de usuario em `http://100.64.0.0:19780`, HTTP dentro do Tailscale. Como o
@@ -827,6 +827,9 @@ Fontes: `home/central.nix`, `configs/central/` (`central.py` som, musica e energ
 - Compartilhar (menu do Android, "Enviar ao PC"): `/link` abre no navegador (so http e
   https), `/texto` vai para a area de transferencia, `/arquivo` para Downloads sem
   sobrescrever nada.
+- Do PC para o celular: `central-pc enviar` (arquivos, link ou texto; sem nada, o texto
+  copiado). Fica em `~/.local/state/central-pc/caixa` ate o app buscar; o PC so toca uma
+  porta que o app escuta, e insiste a cada minuto por ate 7 dias.
 - Terminal: a senha nao basta. O celular tem uma chave que so assina com a digital, e o PC
   so aceita a que foi liberada com `central-pc autorizar` (conferir o codigo). `central-pc
   esquecer` tira o acesso de todos. Chaves em `~/.local/state/central-pc/`.

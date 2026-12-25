@@ -1,10 +1,12 @@
-"""O que o central.py, o compartilhar.py e o terminal.py usam em comum."""
+"""O que os outros arquivos daqui usam em comum."""
 
 import json
 import os
 import subprocess
+from pathlib import Path
 
 AMBIENTE = {**os.environ, "LC_ALL": "C"}
+ESTADO = Path(os.environ.get("CENTRAL_ESTADO", Path.home() / ".local/state/central-pc"))
 
 
 class Erro(Exception):

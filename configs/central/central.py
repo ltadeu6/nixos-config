@@ -4,6 +4,7 @@ Escuta so no endereco do Tailscale e exige a senha em toda chamada. Detalhes no
 AGENTS.md ("Central do celular").
 
   central-pc servir      o servico
+  central-pc enviar ...  manda ao celular arquivos, um link ou um texto (sem nada: o texto copiado)
   central-pc senha       mostra a senha para digitar no app
   central-pc autorizar   libera o terminal para o celular que acabou de pedir
   central-pc esquecer    tira o acesso ao terminal de todos os celulares
@@ -15,6 +16,7 @@ import ipaddress
 import json
 import os
 import secrets
+import shutil
 import socket
 import subprocess
 import sys
@@ -24,6 +26,7 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import caixa
 import compartilhar
 import terminal
 from comum import AMBIENTE, Erro, rodar
@@ -213,6 +216,7 @@ MUDAR = {
     "/som": mudar_som, "/musica": mudar_musica, "/desligar": desligar,
     "/link": compartilhar.link, "/texto": compartilhar.texto,
     "/terminal/parear": terminal.parear, "/terminal/entrar": terminal.entrar,
+    "/caixa/chegou": caixa.chegou,
 }
 
 
@@ -270,7 +274,21 @@ class Pedido(BaseHTTPRequestHandler):
             self.end_headers()
             self.close_connection = True
             return terminal.atender(self.connection, passe)
+        if self.path == "/caixa":
+            return self.responder(200, caixa.buscar(self.client_address[0], self.headers.get("X-Porta", "")))
+        if self.path.startswith("/caixa/"):
+            return self.mandar_arquivo(*caixa.conteudo(self.path.removeprefix("/caixa/")))
         self.responder(200, self.rota(LER)())
+
+    def mandar_arquivo(self, f, tamanho):
+        with f:
+            self.send_response(200)
+            self.send_header("Content-Type", "application/octet-stream")
+            self.send_header("Content-Length", str(tamanho))
+            self.send_header("Connection", "close")
+            self.end_headers()
+            self.close_connection = True
+            shutil.copyfileobj(f, self.wfile, 1 << 18)
 
     def mudar(self):
         n = int(self.headers.get("Content-Length") or -1)
@@ -318,7 +336,10 @@ def main():
         case ["servir"]:
             servidor = Servidor((ENDERECO, PORTA), Pedido)
             servidor.senha = senha().encode()
+            threading.Thread(target=caixa.insistir, daemon=True).start()
             servidor.serve_forever()
+        case ["enviar", *oque]:
+            caixa.enviar(oque)
         case ["senha"]:
             print(senha())
         case ["autorizar"]:

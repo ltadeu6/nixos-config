@@ -34,9 +34,8 @@ import threading
 import time
 from pathlib import Path
 
-from comum import Erro, ambiente_sessao, avisar
+from comum import ESTADO, Erro, ambiente_sessao, avisar
 
-ESTADO = Path(os.environ.get("CENTRAL_ESTADO", Path.home() / ".local/state/central-pc"))
 AUTORIZADOS = ESTADO / "autorizados.json"
 PENDENTE = ESTADO / "pendente.json"
 SOQUETE = os.environ.get("CENTRAL_TMUX", "central")
