@@ -41,7 +41,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `home/noctalia.nix`: barra, notificacoes, menu e dock (Noctalia), servico `noctalia` e wrapper do Soloist; ver "Noctalia".
 - `home/nc-tarefas.nix`: servicos `nc-tarefas` e `claude-rc` e comando `nc-tarefa`; ver "Tarefas do Nextcloud".
 - `home/agentes.nix` + `configs/agentes/`: agentes pessoais fixos e comando `agente`; ver "Agentes pessoais".
-- `home/central.nix` + `configs/central/`: servico `central-pc`, usado pelo app Central do PC; ver "Central do celular".
+- `home/central.nix` + `configs/central/`: servico `central-pc`, usado pelo app Central; ver "Central do celular".
 - `configs/nc-tarefas/`: script do vigia (`nc-tarefa.py`) e instrucoes do agente lancado (`instrucoes-agente.md`).
 - `home/tf2-cfg.nix`: instala no TF2 o mastercomfig (`.vpk` baixados com versao e hash fixos) e os cfgs de `configs/tf2/`; importado por `home/ltadeu6.nix`. Ver "TF2 / cfgs e binds".
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
@@ -809,7 +809,7 @@ Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
 
 Fontes: `home/central.nix`, `configs/central/` (`central.py` som, musica e energia;
 `compartilhar.py`; `caixa.py` PC -> celular; `terminal.py` e `tmux.conf`). O app fica em
-`~/Projetos/Android/AcordarPC` (Central do PC, `com.ltadeu6.acordar`).
+`~/Projetos/Android/AcordarPC` (Central, `com.ltadeu6.acordar`).
 
 - Servico de usuario em `http://100.64.0.0:19780`, HTTP dentro do Tailscale. Como o
   firewall esta desligado, ele escuta so no endereco do Tailscale, recusa cliente fora
