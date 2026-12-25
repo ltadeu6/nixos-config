@@ -807,7 +807,8 @@ Fontes: `home/agentes.nix` (lista, nomes, areas, workspace), `configs/agentes/`.
 
 ### Central do celular (`central-pc`)
 
-Fontes: `home/central.nix`, `configs/central/central.py`. O app fica em
+Fontes: `home/central.nix`, `configs/central/` (`central.py` som, musica e energia;
+`compartilhar.py`; `terminal.py` e `tmux.conf`). O app fica em
 `~/Projetos/Android/AcordarPC` (Central do PC, `com.ltadeu6.acordar`).
 
 - Servico de usuario em `http://100.64.0.0:19780`, HTTP dentro do Tailscale. Como o
@@ -823,8 +824,17 @@ Fontes: `home/central.nix`, `configs/central/central.py`. O app fica em
 - Ligar nao passa por aqui: e o dongle por MQTT. Nao ha suspender (NVIDIA).
 - Musica: Spotify pelo servico local do plugin spotify-player (porta 19731); o resto,
   por `playerctl`.
-- Testar sem afetar o servico: `CENTRAL_PORTA`, `CENTRAL_SENHA` e
-  `CENTRAL_DESLIGAR="touch /tmp/x"`.
+- Compartilhar (menu do Android, "Enviar ao PC"): `/link` abre no navegador (so http e
+  https), `/texto` vai para a area de transferencia, `/arquivo` para Downloads sem
+  sobrescrever nada.
+- Terminal: a senha nao basta. O celular tem uma chave que so assina com a digital, e o PC
+  so aceita a que foi liberada com `central-pc autorizar` (conferir o codigo). `central-pc
+  esquecer` tira o acesso de todos. Chaves em `~/.local/state/central-pc/`.
+- O terminal e um `tmux -L central` num scope proprio: sobrevive ao app fechado e ao
+  reinicio do servico. `central-pc terminal` abre a mesma sessao no PC.
+- Testar sem afetar o servico: `CENTRAL_PORTA`, `CENTRAL_SENHA`, `CENTRAL_ESTADO`,
+  `CENTRAL_TMUX`, `CENTRAL_DOWNLOADS` e `CENTRAL_DESLIGAR="touch /tmp/x"`. O app debug
+  aponta para a porta 19781.
 
 ### Tarefas do Nextcloud (`nc-tarefas`)
 

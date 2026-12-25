@@ -1,10 +1,13 @@
-"""central-pc: som, musica e desligamento do PC para o app Central do PC (Android).
+"""central-pc: som, musica, desligar, compartilhar e terminal para o app Central do PC (Android).
 
 Escuta so no endereco do Tailscale e exige a senha em toda chamada. Detalhes no
 AGENTS.md ("Central do celular").
 
-  central-pc servir   o servico
-  central-pc senha    mostra a senha para digitar no app
+  central-pc servir      o servico
+  central-pc senha       mostra a senha para digitar no app
+  central-pc autorizar   libera o terminal para o celular que acabou de pedir
+  central-pc esquecer    tira o acesso ao terminal de todos os celulares
+  central-pc terminal    abre aqui o mesmo terminal do celular
 """
 
 import hmac
@@ -21,6 +24,10 @@ import urllib.request
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 from pathlib import Path
 
+import compartilhar
+import terminal
+from comum import AMBIENTE, Erro, rodar
+
 ENDERECO = os.environ.get("CENTRAL_ENDERECO", "100.64.0.0")
 PORTA = int(os.environ.get("CENTRAL_PORTA", "19780"))
 SENHA = Path(os.environ.get("CENTRAL_SENHA", Path.home() / ".config/secrets/central_pc"))
@@ -28,22 +35,8 @@ SESSOES = Path(os.environ.get("CENTRAL_SESSOES", Path.home() / ".claude/sessions
 DESLIGAR = os.environ.get("CENTRAL_DESLIGAR", "systemctl poweroff").split()
 SPOTIFY = "http://127.0.0.1:19731/api/"
 TAILNET = ipaddress.ip_network("100.64.0.0/10")
-AMBIENTE = {**os.environ, "LC_ALL": "C"}
 
 trava_som = threading.Lock()
-
-
-class Erro(Exception):
-    def __init__(self, codigo, texto, **extra):
-        super().__init__(texto)
-        self.codigo, self.corpo = codigo, {"erro": texto, **extra}
-
-
-def rodar(*cmd, espera=5):
-    r = subprocess.run(cmd, capture_output=True, text=True, timeout=espera, env=AMBIENTE)
-    if r.returncode:
-        raise Erro(502, f"{cmd[0]} falhou")
-    return r.stdout
 
 
 # ── Som ──────────────────────────────────────────────────────────────────────
@@ -210,8 +203,17 @@ def desligar(p):
 
 # ── HTTP ─────────────────────────────────────────────────────────────────────
 
-LER = {"/estado": lambda: {"som": som(), "musica": musica()}, "/energia": lambda: {"motivos": motivos()}}
-MUDAR = {"/som": mudar_som, "/musica": mudar_musica, "/desligar": desligar}
+LER = {
+    "/ola": lambda: {},
+    "/estado": lambda: {"som": som(), "musica": musica()},
+    "/energia": lambda: {"motivos": motivos()},
+    "/terminal/desafio": terminal.desafio,
+}
+MUDAR = {
+    "/som": mudar_som, "/musica": mudar_musica, "/desligar": desligar,
+    "/link": compartilhar.link, "/texto": compartilhar.texto,
+    "/terminal/parear": terminal.parear, "/terminal/entrar": terminal.entrar,
+}
 
 
 class Pedido(BaseHTTPRequestHandler):
@@ -232,7 +234,7 @@ class Pedido(BaseHTTPRequestHandler):
         self.wfile.write(b)
         self.close_connection = True
 
-    def tratar(self, rotas, com_corpo):
+    def tratar(self, fazer):
         try:
             # o firewall do PC esta desligado: nada de fora do Tailscale passa daqui
             if ipaddress.ip_address(self.client_address[0]) not in TAILNET:
@@ -241,32 +243,52 @@ class Pedido(BaseHTTPRequestHandler):
             if not hmac.compare_digest(dada, b"Bearer " + self.server.senha):
                 time.sleep(1)
                 raise Erro(401, "senha errada")
-            if self.path not in rotas:
-                raise Erro(404, "não existe")
-            if not com_corpo:
-                return self.responder(200, rotas[self.path]())
-            n = int(self.headers.get("Content-Length") or 0)
-            if not 0 < n <= 65536:
-                raise Erro(400, "pedido inválido")
-            p = json.loads(self.rfile.read(n))
-            if not isinstance(p, dict):
-                raise Erro(400, "pedido inválido")
-            self.responder(200, rotas[self.path](p))
+            fazer()
         except Erro as e:
             self.responder(e.codigo, e.corpo)
         except (ValueError, TypeError):
             self.responder(400, {"erro": "pedido inválido"})
-        except (BrokenPipeError, ConnectionResetError):
+        except (ConnectionError, TimeoutError):
             pass
         except Exception as e:
             print(f"{self.path}: {e!r}", file=sys.stderr, flush=True)
             self.responder(500, {"erro": "erro no PC"})
 
+    def rota(self, rotas):
+        if self.path not in rotas:
+            raise Erro(404, "não existe")
+        return rotas[self.path]
+
+    def ler(self):
+        if self.path == "/terminal":
+            # daqui em diante a conexao e do terminal, nao mais HTTP
+            passe = self.headers.get("X-Passe", "")
+            terminal.conferir_passe(passe)
+            self.send_response(101)
+            self.send_header("Upgrade", "central-terminal")
+            self.send_header("Connection", "Upgrade")
+            self.end_headers()
+            self.close_connection = True
+            return terminal.atender(self.connection, passe)
+        self.responder(200, self.rota(LER)())
+
+    def mudar(self):
+        n = int(self.headers.get("Content-Length") or -1)
+        if self.path == "/arquivo":
+            return self.responder(200, compartilhar.arquivo(self.rfile, n, self.headers.get("X-Nome", "")))
+        fazer = self.rota(MUDAR)
+        if not 0 < n <= 1 << 20:
+            raise Erro(400, "pedido inválido")
+        p = json.loads(self.rfile.read(n))
+        if not isinstance(p, dict):
+            raise Erro(400, "pedido inválido")
+        self.responder(200, fazer(p))
+
     def do_GET(self):
-        self.tratar(LER, False)
+        self.tratar(self.ler)
 
     def do_POST(self):
-        self.tratar(MUDAR, True)
+        self.tratar(self.mudar)
 
 
 class Servidor(ThreadingHTTPServer):
@@ -299,6 +321,12 @@ def main():
             servidor.serve_forever()
         case ["senha"]:
             print(senha())
+        case ["autorizar"]:
+            terminal.autorizar()
+        case ["esquecer"]:
+            terminal.esquecer()
+        case ["terminal"]:
+            os.execve(terminal.comando()[0], terminal.comando(), terminal.ambiente())
         case _:
             sys.exit(__doc__)
 

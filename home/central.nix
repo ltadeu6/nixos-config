@@ -1,13 +1,16 @@
 # Central do celular: servico que o app Central do PC (~/Projetos/Android/AcordarPC)
-# usa para som, musica e desligar. Detalhes no AGENTS.md ("Central do celular").
+# usa para som, musica, desligar, compartilhar e terminal. Detalhes no AGENTS.md ("Central do celular").
 { pkgs, ... }:
 
 let
   central-pc = pkgs.writeShellApplication {
     name = "central-pc";
-    runtimeInputs = [ pkgs.python3 pkgs.pulseaudio pkgs.playerctl ];
+    runtimeInputs = with pkgs; [
+      (python3.withPackages (p: [ p.cryptography ]))
+      libnotify playerctl pulseaudio tmux util-linux wl-clipboard xdg-user-dirs xdg-utils
+    ];
     text = ''
-      exec python3 ${../configs/central/central.py} "$@"
+      exec python3 ${../configs/central}/central.py "$@"
     '';
   };
 in
@@ -15,7 +18,7 @@ in
   home.packages = [ central-pc ];
 
   systemd.user.services.central-pc = {
-    Unit.Description = "Central do celular: som, musica e desligar, so pelo Tailscale";
+    Unit.Description = "Central do celular: som, musica, desligar, compartilhar e terminal, so pelo Tailscale";
     Service = {
       ExecStart = "${central-pc}/bin/central-pc servir";
       # virsh e systemctl vem do sistema
