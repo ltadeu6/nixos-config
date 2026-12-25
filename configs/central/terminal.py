@@ -10,8 +10,9 @@ ou reiniciar o servico nao encerra nada.
 
 Quadros nos dois sentidos: 1 byte de tipo, 4 de tamanho, conteudo.
   celular -> PC   0 teclas   1 tamanho (colunas, linhas, 2 bytes cada)   2 estou aqui
-                  3 sair da rolagem
+                  3 sair da rolagem   4 abas (json: {"abrir": true}, {"ir": id} ou {"fechar": id})
   PC -> celular   0 tela     1 cores (json)   2 estou aqui   3 o terminal foi encerrado
+                  4 abas (json, so quando mudam); cada aba e uma janela do tmux
 """
 
 import base64
@@ -181,6 +182,63 @@ def comando():
             shutil.which("tmux"), "-L", SOQUETE, "-f", str(CONF), "new-session", "-A", "-s", "celular", "-c", str(Path.home())]
 
 
+def tmux(*args):
+    """Fala com o tmux do celular; None se ele nao respondeu."""
+    try:
+        r = subprocess.run([shutil.which("tmux"), "-u", "-L", SOQUETE, *args], capture_output=True, text=True, timeout=5)
+    except subprocess.TimeoutExpired:
+        return None
+    return r.stdout if r.returncode == 0 else None
+
+
+def parada(pid):
+    """Se o shell da aba esta so esperando: ele mesmo e quem ocupa o terminal."""
+    try:
+        return Path(f"/proc/{pid}/stat").read_text().rpartition(")")[2].split()[5] == pid
+    except (OSError, IndexError):
+        return True
+
+
+def abas():
+    # o caminho vem por ultimo e comeca com "/", que nome de programa nao tem
+    saida = tmux("list-windows", "-t", "=celular", "-F",
+                 "#{window_id} #{window_active} #{pane_pid} #{pane_current_command}#{pane_current_path}")
+    if saida is None:
+        return None
+    lista = []
+    for linha in saida.splitlines():
+        janela, ativa, pid, resto = linha.split(" ", 3)
+        programa, _, pasta = resto.partition("/")
+        livre = parada(pid)
+        pasta = Path("/" + pasta)
+        # no Nix o programa pode aparecer como ".vim-wrapped"
+        nome = ("~" if pasta == Path.home() else pasta.name or "/") if livre else re.sub(r"^\.(.+)-wrapped$", r"\1", programa)
+        lista.append({"id": janela, "nome": nome, "ativa": ativa == "1", "ocupada": not livre})
+    return lista
+
+
+def mexer_abas(dados):
+    try:
+        p = json.loads(dados)
+    except ValueError:
+        return
+    if not isinstance(p, dict):
+        return
+    ir, fechar = (x if isinstance(x, str) and re.fullmatch(r"@\d+", x) else None for x in (p.get("ir"), p.get("fechar")))
+    if fechar:
+        tmux("kill-window", "-t", fechar)
+    elif ir or p.get("abrir") is True:
+        sair_da_rolagem()  # uma aba deixada na rolagem engoliria a primeira tecla na volta
+        if ir:
+            tmux("select-window", "-t", ir)
+        else:
+            tmux("new-window", "-a", "-t", "=celular:{end}", "-c", str(Path.home()))
+
+
+def sair_da_rolagem():
+    tmux("send-keys", "-t", "=celular:", "-X", "cancel")
+
+
 def cores():
     try:
         return dict(re.findall(r"^(\w+)\s+(#[0-9A-Fa-f]{6})\s*$", CORES.read_text(), re.M))
@@ -219,9 +277,17 @@ def atender(con, passe):
 
 def repassar(con, fora, passe):
     entrada, visto, conferido = b"", time.monotonic(), time.monotonic()
+    # as abas sao relidas logo depois de algo aparecer na tela, no maximo uma vez por segundo
+    mostradas, lidas, mudou = None, 0, True
     while True:
-        prontos, _, _ = select.select([con, fora], [], [], 5)
+        prontos, _, _ = select.select([con, fora], [], [], 1 if mudou else 5)
         agora = time.monotonic()
+        if agora - lidas > (1 if mudou else 5):
+            atuais = abas()
+            lidas, mudou = agora, atuais is None
+            if atuais and atuais != mostradas:
+                con.sendall(quadro(4, json.dumps(atuais).encode()))
+                mostradas = atuais
         if agora - conferido > 15:
             conferir_passe_ou_cair(passe)
             conferido = agora
@@ -234,6 +300,7 @@ def repassar(con, fora, passe):
                 con.sendall(quadro(3))
                 return
             con.sendall(quadro(0, saida))
+            mudou = True
         if con in prontos:
             b = con.recv(65536)
             if not b:
@@ -256,8 +323,10 @@ def repassar(con, fora, passe):
                     con.sendall(quadro(2))
                 elif tipo == 3:
                     # sem isto o tmux trata a proxima tecla como comando do modo de rolagem
-                    subprocess.run([shutil.which("tmux"), "-L", SOQUETE, "send-keys", "-t", "=celular:", "-X", "cancel"],
-                                   capture_output=True, timeout=5)
+                    sair_da_rolagem()
+                elif tipo == 4:
+                    mexer_abas(dados)
+                    lidas, mudou = 0, True
         elif agora - visto > MUDO_S:
             return
 

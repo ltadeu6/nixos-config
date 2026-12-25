@@ -831,7 +831,8 @@ Fontes: `home/central.nix`, `configs/central/` (`central.py` som, musica e energ
   so aceita a que foi liberada com `central-pc autorizar` (conferir o codigo). `central-pc
   esquecer` tira o acesso de todos. Chaves em `~/.local/state/central-pc/`.
 - O terminal e um `tmux -L central` num scope proprio: sobrevive ao app fechado e ao
-  reinicio do servico. `central-pc terminal` abre a mesma sessao no PC.
+  reinicio do servico. `central-pc terminal` abre a mesma sessao no PC. Cada aba do app e
+  uma janela desse tmux; no PC, sem barra, `tmux next-window` troca.
 - Testar sem afetar o servico: `CENTRAL_PORTA`, `CENTRAL_SENHA`, `CENTRAL_ESTADO`,
   `CENTRAL_TMUX`, `CENTRAL_DOWNLOADS` e `CENTRAL_DESLIGAR="touch /tmp/x"`. O app debug
   aponta para a porta 19781.
