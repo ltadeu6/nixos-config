@@ -47,6 +47,7 @@ Este arquivo deve refletir o estado atual do repo. Se a estrutura mudar, atualiz
 - `configs/tf2/overrides/`: fontes de verdade dos cfgs do TF2 (autoexec, modules do mastercomfig e binds por classe).
 - `configs/tf2/comfig-custom/`: preset e lista de addons do mastercomfig.
 - `configs/hypr/`: fontes de verdade do Hyprland e asset do wallpaper.
+- Sunshine (em `hosts/Nixos/configuration.nix`): transmite a tela para o Moonlight no Pixel; servico de usuario `sunshine`, iniciado pelo `exec-once` do Hyprland.
 - `configs/noctalia/`: config, paletas e plugins locais do Noctalia.
 - `configs/zen/temas-web/`: gera no build o CSS do YouTube e do WhatsApp no Zen (copia MIT do noctalia-webapp-theme + `gerar.js`); usado por `home/themes.nix`.
 - `configs/waybar/`: configs e scripts do Waybar (desligada; `air_control.py` ainda e usado pelo Noctalia).

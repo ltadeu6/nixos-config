@@ -404,6 +404,43 @@ in {
     ];
   };
 
+  # Transmite a tela para o Moonlight no celular (PIN e senha em ~/.config/sunshine).
+  # Sem capSysAdmin: a captura e pelo protocolo do Hyprland (wlr), nao por KMS.
+  # A pagina de ajustes (https://localhost:47990) so abre neste PC.
+  services.sunshine = {
+    enable = true;
+    # Quem inicia e o exec-once do Hyprland, como o noctalia: aqui o
+    # graphical-session.target nunca ativa.
+    autoStart = false;
+    settings = {
+      sunshine_name = "Nixos";
+      origin_web_ui_allowed = "pc";
+      capture = "wlr";
+      encoder = "nvenc";
+      # Xbox: o do PS5 virtual precisaria de /dev/uhid, que e so do root.
+      gamepad = "xone";
+    };
+    applications.apps = [{
+      name = "Tela do PC";
+      # Com o monitor apagado a captura nao anda.
+      prep-cmd = [{
+        do = "${pkgs.hyprland}/bin/hyprctl dispatch dpms on";
+        undo = "";
+      }];
+    }];
+  };
+
+  # O modulo puxaria o graphical-session.target (e com ele o emacs) e o avahi
+  # (e com ele o cups-browsed). O celular acha o PC pelo IP.
+  systemd.user.services.sunshine = {
+    wants = lib.mkForce [ ];
+    partOf = lib.mkForce [ ];
+    after = lib.mkForce [ ];
+    # Sem isto nao acha o libcuda/nvenc e codifica no processador.
+    environment.LD_LIBRARY_PATH = "/run/opengl-driver/lib";
+  };
+  services.avahi.enable = false;
+
   services.tailscale.enable = true;
   # mosh: shell resiliente a conexões lentas/instáveis (uso via Tailscale).
   # O firewall local está desligado, então as portas UDP 60000-61000 já ficam acessíveis.
