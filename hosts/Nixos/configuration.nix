@@ -422,9 +422,15 @@ in {
     };
     applications.apps = [{
       name = "Tela do PC";
-      # Com o monitor apagado a captura nao anda.
+      # Com o monitor apagado a captura nao anda; e se ela comeca antes de ele
+      # terminar de acender, congela no primeiro quadro.
       prep-cmd = [{
-        do = "${pkgs.hyprland}/bin/hyprctl dispatch dpms on";
+        do = "${pkgs.writeShellScript "sunshine-acende-tela" ''
+          h=${pkgs.hyprland}/bin/hyprctl
+          $h monitors | grep -q 'dpmsStatus: 0' || exit 0
+          $h dispatch dpms on
+          sleep 4
+        ''}";
         undo = "";
       }];
     }];
